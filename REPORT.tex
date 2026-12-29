@@ -1,0 +1,1195 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+\usepackage{float}                        % [H]: keep tables and figures in place
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{pgfplots}
+\usepackage{colortbl}
+\usetikzlibrary{arrows.meta,fit}
+\pgfplotsset{compat=1.16}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\rhead{\small Software Project Management --- Group Report}
+\lhead{\small UniFI LM SST A.A. 2026/27}
+\cfoot{\thepage}
+\hypersetup{colorlinks=true,linkcolor=blue!70!black,citecolor=blue!70!black,urlcolor=blue!70!black}
+
+% Include a figure only if the file is present
+\newcommand{\fig}[1]{\IfFileExists{#1}{\includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{#1}}{\fbox{Missing figure: \detokenize{#1}}}}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    {\Large \textbf{UNIVERSITÀ DEGLI STUDI DI FIRENZE}}\\[0.3cm]
+    {\large Corso di Laurea Magistrale in Software: Science and Technology}\\[0.1cm]
+    {\large Software Project Management --- A.A. 2026/27}\\[0.1cm]
+    {\small Prof. Simone Soderi}\\[2cm]
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    {\huge \textbf{Project Management Master Plan}}\\[0.2cm]
+    {\Large \textbf{PharmaTrace: Automated Cold-Chain Monitoring Platform}}\\[0.4cm]
+    \rule{\linewidth}{0.5mm}\\[2.5cm]
+    \begin{minipage}{0.48\textwidth}
+        \centering \large
+        \textbf{Team Members:}\\[0.2cm]
+        Arwa Alorbany (ID: XXXXXXX)\\
+        Ayberk Akin (ID: XXXXXXX)\\
+        Duraid Maihoub (ID: XXXXXXX)\\
+        Hikmat Osta (ID: XXXXXXX)
+    \end{minipage}
+    \vfill
+    {\small Submitted one week prior to the oral examination in fulfillment of course requirements.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+\setcounter{section}{-1}
+
+% =============================================================================
+\section{Introduction}
+
+\subsection{Project Context and Objectives}
+\textbf{PharmaTrace} is a Business-to-Business (B2B) Software-as-a-Service (SaaS) platform, sold to pharmaceutical distributors and third-party logistics (3PL) providers, that continuously monitors temperature-sensitive shipments. Cellular IoT sensor tags stream temperature, humidity and GPS location; alerts allow intervention before cargo is spoiled. The project addresses:
+\begin{enumerate}
+    \item \textbf{Regulatory compliance:} customers need secure electronic records, validated systems and tamper-evident audit trails under FDA \textit{21 CFR Part 11} and EU GMP \textit{Annex 11}.
+    \item \textbf{Spoilage prevention:} continuous telemetry and automated alerting replace manual logging.
+\end{enumerate}
+
+\subsection{Team Composition and Governance}
+\begin{itemize}
+    \item \textbf{Simulated delivery organisation (18 people, 60--80\% availability):} Project Manager / Scrum Master (1); Compliance \& Security (2); Lead Software Architect (1); QA \& Validation (3); Backend/Platform (3), IoT/Embedded (3), ML (2) and Frontend/UI/UX (3).
+    \item \textbf{Report team (4 authors):} Arwa Alorbany, Ayberk Akin, Duraid Maihoub and Hikmat Osta, each the \textit{Group Report Owner} of one organisational branch.
+\end{itemize}
+The Executive Steering Committee acts as sponsor and receives a one-page status report. The project mandate is in the Project Charter (Appendix~\ref{app:pcharter}); working rules are in the Team Charter (Appendix~\ref{app:charter}).
+
+% =============================================================================
+\section{Feasibility Study and Goals}
+
+\subsection{Problem and Stakeholders}
+Cold-chain failures cause product loss and supply disruption, and manual logs give late, weak evidence. Table~\ref{tab:stakeholders} lists who is affected and Table~\ref{tab:grid} how each group is engaged.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cp{4.2cm}p{9.3cm}@{}}
+\hline
+\textbf{\#} & \textbf{Stakeholder} & \textbf{Role and intent} \\ \hline
+S1 & Regulators (FDA, EU authorities) & Set and inspect electronic-record requirements. \\
+S2 & Executive Steering Committee & Funds the project, decides at gates, signs off. \\
+S3 & Cloud providers & Host services and data under SLA. \\
+S4 & Insurers and underwriters & Use telemetry logs to assess liability and claims. \\
+S5 & Pharmaceutical manufacturers & Own the goods; require trustworthy temperature records. \\
+S6 & 3PL providers (customers) & Operate fleets, handle tags, pay the subscription. \\
+S7 & Hospitals and clinics & Inspect and accept shipments on delivery. \\
+S8 & End-user dispatchers & Monitor dashboards and act on alerts. \\
+S9 & IoT hardware vendors & Supply tags and firmware interfaces. \\ \hline
+\end{tabular}
+\caption{Stakeholder register.}\label{tab:stakeholders}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{2.2cm}|p{5.7cm}|p{5.7cm}|}
+\hline
+ & \textbf{Low interest} & \textbf{High interest} \\ \hline
+\textbf{High power} & \textit{Keep satisfied:} S3, S4 & \textit{Manage closely:} S1, S2 \\ \hline
+\textbf{Low power} & \textit{Monitor:} S9 & \textit{Keep informed:} S5, S6, S7, S8 \\ \hline
+\end{tabular}
+\caption{Power/interest grid.}\label{tab:grid}
+\end{table}
+
+Dispatchers (S8) are the people whose daily work changes. A 3PL pilot with them is planned before go-live, so that workflows are agreed rather than announced.
+
+\subsection{Options Analysis}
+\begin{itemize}
+    \item \textbf{A --- Do nothing (rejected):} no product is offered. No investment and no new revenue; this is the baseline of the cash-flow table.
+    \item \textbf{B --- White-label a third-party IoT platform (rejected):} faster to market, but recurring per-sensor fees, vendor lock-in and limited control over audit-trail design and validation evidence.
+    \item \textbf{C --- Build in-house and sell as SaaS (selected):} full control of compliance evidence, data and roadmap, with higher delivery risk.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\hline
+\textbf{Criterion} & \textbf{Weight} & \textbf{A} & \textbf{B} & \textbf{C} \\ \hline
+Regulatory compliance of the offer & 35\% & 1 & 3 & 5 \\
+Economic return & 25\% & 2 & 3 & 2 \\
+Customer spoilage-risk reduction & 20\% & 1 & 4 & 5 \\
+Security and data control & 15\% & 2 & 3 & 5 \\
+Time to market (A: nothing to launch) & 5\% & 5 & 4 & 3 \\ \hline
+\textbf{Weighted score (max 5.00)} & 100\% & \textbf{1.60} & \textbf{3.25} & \textbf{4.15} \\ \hline
+\end{tabular}
+\caption{Weighted decision matrix (1 = poor, 5 = excellent).}\label{tab:options}
+\end{table}
+
+Option C scores only 2 on economic return, the same as doing nothing, because its NPV is currently negative (below). It still ranks first on the non-financial criteria.
+
+\subsection{Economic Feasibility and Business Case}
+These figures use the planned schedule and estimate from Sections 3 and 4. An initial screening, which assumed 14 weeks, gave NPV $+$\euro 27,750 and is superseded.
+
+\subsubsection{Costs}
+\textbf{Year 0 build (\euro 253,900):}
+\begin{itemize}
+    \item \textbf{Loaded labour, \euro 219,300:} blended RAL \euro 45,000 $\times 1.35 =$ \euro 60,750 per year ($\approx$\euro 233.6 per person-day); 929 PD (PERT, Section 3) plus 10 PD of onboarding for the third frontend developer $=$ 939 PD. It assumes the 18 people are charged only while working on this project. The salary benchmark is the EgoValeo dataset, December 2026 (2,983 observations; medians: Middle \euro 37,500, Senior \euro 52,500, Lead \euro 77,500).
+    \item \textbf{External penetration test, \euro 15,000} (quote band \euro 8,000--20,000).
+    \item \textbf{Pilot tags, calibration and SIMs, \euro 12,000} (assumption).
+    \item \textbf{Cloud staging and CI/CD for 36 calendar weeks, \euro 7,700.}
+\end{itemize}
+\textbf{Years 1--3:} hosting \euro 12,000 per year; maintenance, patching and re-validation \euro 38,000 ($\approx$15\% of build); connectivity \euro 5 per device per month; sales, onboarding and support \euro 40,000, \euro 60,000 and \euro 75,000; a \euro 15,000 decommissioning provision in Year 3, the end of the evaluation horizon.
+
+\subsubsection{Revenue Assumptions}
+The subscription is assumed to be \euro 25 per monitored device per month, with 400, 900 and 1,400 average paying devices in Years 1--3. Customer tags are billed separately at cost and excluded. Go-live falls 22 weeks later than first assumed, so Year~1 revenue and connectivity are reduced by $22/52$. \textbf{Price and volumes are unvalidated planning assumptions.} Public prices seen in December 2026 for simpler products are lower: one vendor advertises smart labels from about USD 3.50 per month\footnote{Vendor's own claim: \url{https://gpx.co/blog/cold-chain-tracking/}}, and a competitor's comparison page puts a logger cloud subscription at about USD 70 per logger per year\footnote{Third-party comparison: \url{https://atek.io/en/compare/onset-hobo}}. These offers are not equivalent, but viability depends on customers paying a premium for validated compliance. Price and demand are to be tested with prospective 3PL customers or distributors before the Week~6 gate.
+
+\textbf{Pricing and contract approach:} the price is set between competitor prices and the value of avoided spoilage, which pilot interviews must quantify. A subscription earns only while customers stay, so churn is tracked from launch. Customer contracts must define acceptance, what counts as a defect, changes, service levels we can measure and fund, data processing, and exit with data export.
+
+\subsubsection{Cash Flow and Indicators}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}crrrrr@{}}
+\hline
+\textbf{Year} & \textbf{Money out (\euro)} & \textbf{Money in (\euro)} & \textbf{Net (\euro)} & \textbf{PV at 10\% (\euro)} & \textbf{Cumulative (\euro)} \\ \hline
+0 & 253,948 & 0 & $-253{,}948$ & $-253{,}948$ & $-253{,}948$ \\
+1 & 103,846 & 69,231 & $-34{,}615$ & $-31{,}469$ & $-288{,}563$ \\
+2 & 164,000 & 270,000 & $+106{,}000$ & $+87{,}603$ & $-182{,}563$ \\
+3 & 224,000 & 420,000 & $+196{,}000$ & $+147{,}258$ & $+13{,}437$ \\ \hline
+\end{tabular}
+\caption{Cash flow against the do-nothing baseline.}\label{tab:cashflow}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{PV of future net flows:} \euro 203,392; \textbf{NPV:} $-$\euro 50,556; \textbf{PI:} 0.80.
+    \item \textbf{IRR:} $\approx 1.8\%$, below the 10\% discount rate.
+    \item \textbf{ROI (undiscounted):} $(267{,}385 - 253{,}948)/253{,}948 = 5.3\%$.
+    \item \textbf{Payback:} $2 + 182{,}563/196{,}000 \approx 2.9$ years; discounted payback is not reached within three years.
+\end{itemize}
+
+\subsubsection{Sensitivity Analysis}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{7.5cm}c@{}}
+\hline
+\textbf{Single assumption moved (others fixed)} & \textbf{NPV reaches zero at} \\ \hline
+Subscription price higher & $+8.4\%$ (\euro 27.10) \\
+Paying devices more (connectivity cost rises too) & $+10.5\%$ \\
+Run costs lower (Years 1--3) & $-12.7\%$ \\
+Build cost lower (Year 0) & $-19.9\%$ \\
+Discount rate lower & 1.8\% \\ \hline
+\end{tabular}
+\caption{Break-even thresholds.}\label{tab:sensitivity}
+\end{table}
+At \euro 20 per device per month, NPV falls to about $-$\euro 171,000; at the 85th percentile of effort it is about $-$\euro 59,000.
+
+\textbf{Recommendation:} do \textbf{not} authorise the full build yet. Authorise only a discovery stage to the Week~6 gate (about 12 March 2027): charter, regulatory baseline, architecture spike and tag selection, about \euro 26,300 including management time and cloud services. Continue only if prospective customers support at least \euro 28 per device per month at the planned volumes, or at least 11\% more devices at \euro 25, or an equivalent saving is proved. Otherwise stop. The schedule in Section~4 applies if the gate is passed. These thresholds are carried into the Risk Register (Section~6).
+
+\textbf{Planning assumption for the rest of this report:} the Week~6 gate is passed, with a validated price of \euro 28 per device per month at the planned volumes. Under this assumption NPV is about $+$\euro 21,600. This is a \emph{simulated scenario}, not an observed result; the base case above remains NPV $<0$ until the price is validated.
+
+\subsection{Feasibility Dimensions}
+\begin{enumerate}
+    \item \textbf{Technical (not yet verified):} a spike of 2--4 days is planned for Week~1: \textit{can the MQTT broker sustain 5,000 messages per second over mutual TLS with no lost messages?} Pass criteria: the rate is held, every published message is received, and a connection without a client certificate is refused. If it passes, the broker choice is confirmed; if not, ingestion is redesigned before contracts are frozen. Audit-log integrity is tested separately (G1). Spike code is discarded.
+    \item \textbf{Economic:} \textbf{not feasible under the current assumptions} (NPV $<0$); it becomes feasible only above the thresholds in Table~\ref{tab:sensitivity}.
+    \item \textbf{Operational:} dispatchers move from manual logs to alerts and role-based dashboards. Training, onboarding, support and monitoring are budgeted; an alert must have a named person who acts on it.
+    \item \textbf{Legal and regulatory:} 21 CFR Part 11, Annex 11 and GDPR apply. Driver GPS tracking needs a legal basis and a DPIA, started in Week 1. Legal confirms in Weeks 1--3 whether the CRA, NIS2 and the AI Act apply and in which role.
+    \item \textbf{Schedule:} the critical path analysis (Section~4) gives go-live on 8 October 2027, with a committed date of 25 October 2027 including buffer. The earlier 14-week target is not achievable. The date is a sponsor constraint, not a statutory one.
+\end{enumerate}
+
+\subsubsection{Feasibility of the AI Feature}
+Thermal-excursion prediction is an \textit{advisory} feature: deterministic threshold rules remain the safety control, and a Qualified Person keeps release authority. A versioned evaluation set is the first ML work package. At the go/no-go gate on 8 June 2027, prediction is enabled only if recall is at least 90\% and the false-positive rate below 5\%; otherwise Release 1.0 ships with rules only. The model is interpretable and self-hosted, so there is no per-request fee. \textbf{Hosting estimate (not yet measured):} at one reading per device per minute, 1,400 devices need about 23 predictions per second. Assuming at most 10\,ms of processing each, this is about a quarter of one CPU core. Two small instances for redundancy, at an assumed \euro 70 each per month, cost \euro 1,680 per year, within the \euro 12,000 hosting budget, which must also cover the database. Model run time and instance price are to be checked during the ML work.
+
+\subsubsection{Main Risks at Initiation}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{5cm}p{6.5cm}p{3cm}@{}}
+\hline
+\textbf{Risk} & \textbf{Handling} & \textbf{Stop condition?} \\ \hline
+Customers will not pay the assumed price or volume & Pilot interviews; re-run cash flow at the Week 6 gate & Yes, if NPV $<0$ \\
+Validation work does not fit the schedule & Evidence per sprint; cut Could and Should items first & No \\
+Tag or firmware supplier is late or inflexible & Order in Week 1; device simulator; second supplier identified & No \\
+Historical telemetry is unavailable or unusable & Simulated data; rules-only release & No (AI feature only) \\
+Scarce GAMP~5 and embedded skills & Name people at authorisation; external support & Yes, if unfilled by Week 3 \\ \hline
+\end{tabular}
+\caption{Top five initiation risks.}\label{tab:init-risks}
+\end{table}
+
+\subsection{Development Approach and Justification}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.3cm}p{6.8cm}p{4.2cm}@{}}
+\hline
+\textbf{Driver} & \textbf{PharmaTrace situation} & \textbf{Points to} \\ \hline
+Regulation & Traceability from requirement to test evidence & Predictive (V-model) \\
+Requirements certainty & Audit and e-signature rules are stable; dashboards and alert workflows are not & Both \\
+Technology & Cellular tags, firmware and ML carry uncertainty & Adaptive (spikes) \\
+Release cost & SaaS is cheap to deploy, but validated functions and firmware need re-validation & Both \\
+Customer availability & Pilot 3PL users can review increments, but not every day & Both \\
+Contract & Internal product funding with a gated budget; customers subscribe & Predictive gates; adaptive scope \\
+Team & 18 people in specialist teams, several new to each other & Predictive interfaces \\
+Budget and date & Approved budget envelope and committed date & Predictive outside; scope varies \\ \hline
+\end{tabular}
+\caption{Lifecycle decision drivers.}\label{tab:lifecycle}
+\end{table}
+We adopt a \textbf{hybrid Agile--V-model}. Outside, it is predictive: budget, milestones, gates and compliance evidence (URS, FS, DQ, OQ). Inside, two-week Scrum sprints deliver increments (about 18 to go-live). Scrum is chosen over Kanban because this is feature development with a product owner, and fixed sprints give regular points to report against milestones; urgent defects and security findings get a small reserved capacity. A pure waterfall would expose usability and integration problems too late; a pure adaptive approach would leave validation evidence to the end. The seam is managed by mapping each sprint increment to a milestone and its test evidence; any change to a baselined regulatory requirement goes through change control.
+
+\subsubsection{Tailoring: How Much Process}
+\begin{itemize}
+    \item \textbf{Size:} 18 people, about 34 working weeks and \euro 254,000 justify a charter, a baseline and stage gates.
+    \item \textbf{Criticality:} a failure can spoil medicines and may affect patients, so deterministic alert rules remain the safety control and testing is formal.
+    \item \textbf{Regulatory exposure:} Part 11, Annex 11 and GDPR apply. Customers audit PharmaTrace as their supplier and must defend its use to inspectors.
+    \item \textbf{Team distribution and stability:} specialist teams, several new to each other, cannot settle everything by talking; interfaces and decisions are written down, without relying on co-location.
+\end{itemize}
+To avoid \textbf{too much process}, there is no separate change control board. To avoid \textbf{too little}, requirements, changes and test evidence are traceable in version control and the issue tracker, not in loose spreadsheets.
+
+\subsubsection{Change Process}
+Requirements are expected to change, so they are neither frozen nor accepted automatically. Each change is (1) recorded as an issue; (2) priced in effort, cost and schedule, with its effect on compliance and security; (3) approved or rejected by an accountable person: the Project Manager within the limits of the Project Charter (Appendix~\ref{app:pcharter}), otherwise the sponsor; and (4) reflected in the backlog, baseline and traceability matrix.
+
+\subsubsection{Responsibilities and Communication}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\hline
+\textbf{Decision} & \textbf{PM} & \textbf{Architect} & \textbf{Product owner} & \textbf{Security} & \textbf{Sponsor} \\ \hline
+Agreed scope & R & C & C & I & A \\
+Architecture decision & I & A/R & C & C & I \\
+Release or not & R & C & C & C & A \\
+Threat model & I & R & I & A & I \\
+Accept a security risk & C & C & I & R & A \\ \hline
+\end{tabular}
+\caption{Responsibility matrix (R does, A answers, C consulted, I informed).}\label{tab:raci}
+\end{table}
+The product owner role is filled by the commercial sponsor's delegate. \textbf{Communication:} the team meets briefly each day; the sponsor receives a one-page status weekly; pilot users see a demonstration each sprint; the steering committee meets at gates. Decisions are written down with their reason. Bad news is told first, in person, to whoever it affects most.
+
+\subsubsection{Is It Still Worth Doing?}
+Scope, time and cost are treated as a tension model, and quality as a precondition. At the Week~6 gate and again at the AI gate, before OQ and before go-live, the sponsor reviews the remaining cost, expected revenue and pilot evidence, and may continue, reduce scope or stop.
+
+\subsection{Goals and SMART Objectives}
+\textbf{Business goal:} reach at least 400 average paying devices in Year~1 while giving customers audit-ready evidence of shipment conditions.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}clp{10.3cm}@{}}
+\hline
+\textbf{ID} & \textbf{Category} & \textbf{Goal and acceptance criterion} \\ \hline
+G1 & Compliance & By go-live (8 October 2027), 100\% of critical events are written to a hash-chained audit log; every simulated alteration or deletion is detected. \\
+G2 & Performance & By the end of integration testing (20 July 2027), 95\% of alerts are raised within 2\,s of ingestion with 1,000 concurrent sensors. \\
+G3 & Quality & Before OQ (21 July 2027), automated test coverage of core backend and alert engine is at least 80\%. \\
+G4 & Security & Before go-live, OWASP ASVS Level 2 verification passes with no open Critical or High finding. \\
+G5 & Analytics & By 8 June 2027, anomaly detection is evaluated on the fixed evaluation set; it is enabled only at $\ge 90\%$ recall and $<5\%$ false positives. \\
+G6 & Outcome & Within 12 months of go-live, average paying devices rise from 0 to at least 400 (owner: commercial sponsor). \\
+G7 & Outcome & Within 6 months of go-live, at pilot customers, the share of excursions acknowledged within 15 minutes reaches 90\% (baseline measured in the pilot; owner: customer operations manager). \\ \hline
+\end{tabular}
+\caption{SMART goals.}\label{tab:goals}
+\end{table}
+
+\subsection{Assumptions and Constraints}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cp{5.8cm}p{6cm}c@{}}
+\hline
+\textbf{ID} & \textbf{Statement} & \textbf{If false, or effect} & \textbf{Owner} \\ \hline
+A1 & Tags deliver calibrated data over TLS 1.3 & Ingestion and validation blocked & QA \\
+A2 & Team availability stays at 60--80\% & Re-prioritise scope & PM \\
+A3 & Historical telemetry arrives by Sprint 2 & Simulated data only; AI gate at risk & ML lead \\
+A4 & Price and device volumes hold (Section 1.3) & NPV may turn negative & Sponsor \\
+A5 & On average 70\% of each person's time is available for planning durations & Durations and dates slip & PM \\
+A6 & Work starts on 1 February 2027; external waits are 15 days (DPIA), 20 (tags) and 30 (penetration test) & Dates move & PM \\
+A7 & The Week~6 gate validates \euro 28 per device per month & Full build is not authorised & Sponsor \\
+C1 & Part 11, Annex 11 and GDPR are release gates & Non-compliant functions do not ship & Compliance \\
+C2 & Committed date 25 October 2027; cost baseline \euro 262,700 & Scope varies, not date & Sponsor \\
+C3 & Code, baselines and ADRs are version-controlled and reviewed & Required audit evidence & Architect \\ \hline
+\end{tabular}
+\caption{Assumptions and constraints register.}\label{tab:assumptions}
+\end{table}
+
+% =============================================================================
+\section{WBS and Product Backlog}
+
+\subsection{Scope Statement}
+\textbf{In scope (Release 1.0):}
+\begin{itemize}
+    \item \textbf{Devices and ingestion:} integration of cellular IoT tags (temperature, humidity, GPS), on-tag buffering for coverage gaps, MQTT over TLS 1.3 with mutual X.509 authentication.
+    \item \textbf{Platform:} multi-tenant time-series storage, RBAC, append-only SHA-256 hash-chained audit log, multi-factor electronic signatures, AES-256 encryption at rest.
+    \item \textbf{Applications:} dispatcher web portal; mobile app for drivers and receiving clinics (QR/NFC and e-signature).
+    \item \textbf{Analytics:} threshold alerting and gated anomaly detection.
+    \item \textbf{Assurance and release:} URS/FS/DQ/OQ, automated tests, threat model, penetration test, SBOM, pilot, deployment, training and support readiness.
+\end{itemize}
+\textbf{Out of scope:}
+\begin{itemize}
+    \item Manufacturing tags, physical installation and periodic recalibration.
+    \item ERP/WMS migration beyond REST/webhook interfaces.
+    \item Automated batch-release decisions.
+    \item Negotiation of carrier contracts.
+    \item Execution of decommissioning (its cost is provisioned in Section~1.3).
+\end{itemize}
+
+\subsection{Work Breakdown Structure}
+The WBS is deliverable-oriented and follows the 100\% rule; its terminal packages are estimated in Section~3.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{ID} & \textbf{Deliverable / work package} & \textbf{Owner} \\ \hline
+\textbf{1.0} & \textbf{Project management and governance} & PM \\
+1.1 & Charter, baseline and change control & PM \\
+1.2 & Sprint management, status reporting, supplier tracking & PM \\
+\textbf{2.0} & \textbf{Compliance, architecture and security} & Compliance / Architect \\
+2.1 & Regulatory baseline, data classification, DPIA & Compliance \\
+2.2 & Architecture, ADRs, API and MQTT contracts, spikes & Architect \\
+2.3 & STRIDE threat model, security pipeline, SBOM & Security \\
+\textbf{3.0} & \textbf{Devices and telemetry} & IoT team \\
+3.1 & Tag selection, procurement and calibration evidence & IoT team \\
+3.2 & Firmware integration and offline buffer & IoT team \\
+3.3 & Mutual-TLS MQTT ingestion & IoT team \\
+\textbf{4.0} & \textbf{Platform and analytics} & Backend / ML \\
+4.1 & Multi-tenant services and time-series storage & Backend \\
+4.2 & Audit log, RBAC and e-signature API & Backend \\
+4.3 & Alert rules, evaluation set and anomaly model & ML \\
+4.4 & Cloud environments, CI/CD and monitoring & Backend \\
+\textbf{5.0} & \textbf{Applications} & Frontend \\
+5.1 & Dispatcher web portal and report export & Frontend \\
+5.2 & Driver and clinic mobile application & Frontend \\
+\textbf{6.0} & \textbf{Verification, validation and release} & QA \\
+6.1 & Unit, integration and load testing & QA \\
+6.2 & URS, FS, DQ, OQ and traceability matrix & QA \\
+6.3 & Penetration test and remediation & Security \\
+6.4 & Customer pilot and user acceptance & QA \\
+6.5 & Deployment, rollback test, training, support readiness & PM \\ \hline
+\end{tabular}
+\caption{Work Breakdown Structure. The full dictionary is in Appendix~\ref{app:wbs}.}\label{tab:wbs}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \fig{IoT Cold Chain Audit Architecture.png}
+    \caption{End-to-end audit architecture, external interfaces and compliance gate.}\label{fig:architecture}
+\end{figure}
+
+\subsection{Product Backlog}
+The backlog is one ordered queue for features, security and maintenance work, prioritised with MoSCoW because the date is fixed. The order below is the delivery priority.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ccp{6.2cm}p{5cm}c@{}}
+\hline
+\textbf{ID} & \textbf{Pri.} & \textbf{User story} & \textbf{Acceptance criterion} & \textbf{WBS} \\ \hline
+US-01 & M & As a QA officer, I want every critical change logged in a hash chain, so that records can be trusted. & Any altered or removed entry raises an integrity alert. & 4.2 \\
+US-02 & M & As a system operator, I want only authenticated tags to send data, so that readings cannot be spoofed. & A connection without a valid certificate is rejected and logged. & 3.3 \\
+US-03 & M & As a driver, I want readings kept during coverage gaps, so that custody data is complete. & After 48\,h offline, all readings arrive in order, with none lost or duplicated. & 3.2 \\
+US-04 & M & As a dispatcher, I want threshold alerts, so that I can act before goods are lost. & Alert raised within 2\,s of ingestion; acknowledgement is logged. & 4.3 \\
+US-05 & M & As a clinic receiver, I want to scan and sign for a shipment, so that handover is proven. & Signature requires re-authentication and records user, time and meaning. & 5.2 \\
+US-06 & M & As a security officer, I want every build scanned and inventoried, so that known vulnerabilities do not ship. & Build fails on new Critical/High findings and produces an SBOM. & 2.3 \\
+US-07 & S & As a dispatcher, I want early excursion predictions, so that I can intervene sooner. & Passes the G5 gate; rules still fire if the model is down. & 4.3 \\
+US-08 & C & As an auditor, I want signed PDF/CSV reports, so that inspections are faster. & Export hash matches the stored records. & 5.1 \\ \hline
+\end{tabular}
+\caption{Ordered backlog (M = Must, S = Should, C = Could). Further items are in Appendix~\ref{app:backlog}.}\label{tab:backlog}
+\end{table}
+
+\subsection{Traceability}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}clll@{}}
+\hline
+\textbf{Goal} & \textbf{Stories} & \textbf{Work packages} & \textbf{Evidence} \\ \hline
+G1 & US-01, US-05, US-08 & 4.2, 5.2, 6.2 & Integrity and signature tests, OQ \\
+G2 & US-02, US-03, US-04 & 3.2, 3.3, 6.1 & Load and replay tests \\
+G3 & US-01, US-04 & 6.1 & Coverage report \\
+G4 & US-02, US-06 & 2.3, 6.3 & ASVS checklist, penetration-test report \\
+G5 & US-07 & 4.3 & Evaluation-set report \\
+G6, G7 & US-04, US-08 & 6.4, 6.5 & Pilot baseline, usage data after go-live \\ \hline
+\end{tabular}
+\caption{Traceability from goals to test evidence.}\label{tab:trace}
+\end{table}
+
+% =============================================================================
+\section{Estimate Produced with Two Independent Methods and Compared}
+We estimate \textbf{effort} (person-days, PD); duration and cost are derived from it afterwards. No delivery history exists for this team, so neither method is calibrated. Method~1 is parametric and starts from functional size; Method~2 is bottom-up and starts from the WBS (Table~\ref{tab:wbs}). The project is at approved-concept stage, with requirements not yet baselined, so the cone of uncertainty is wide (about $\times 0.5$ to $\times 2$).
+
+\subsection{Method 1: Parametric / Sizing Method (Function Points \& COCOMO II)}
+\textbf{Application boundary:} PharmaTrace maintains tenants, users, devices, shipments, telemetry, alerts, signatures, audit records and model versions; tags, users and customer ERP/WMS systems are outside it; administration screens are inside. The function list is in Appendix~\ref{app:estimation}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\hline
+\textbf{Function type} & \textbf{Low} & \textbf{Average} & \textbf{High} & \textbf{Weights} & \textbf{UFP} \\ \hline
+External Input (EI) & 6 & 7 & 3 & 3 / 4 / 6 & 64 \\
+External Output (EO) & 1 & 4 & 2 & 4 / 5 / 7 & 38 \\
+External Inquiry (EQ) & 3 & 3 & 1 & 3 / 4 / 6 & 27 \\
+Internal Logical File (ILF) & 3 & 4 & 1 & 7 / 10 / 15 & 76 \\
+External Interface File (EIF) & 1 & 1 & 0 & 5 / 7 / 10 & 12 \\ \hline
+\textbf{Total unadjusted function points} & & & & & \textbf{217} \\ \hline
+\end{tabular}
+\caption{Function point count (complexity ratings are our judgement).}\label{tab:fp}
+\end{table}
+
+At about 50 lines per function point for a modern high-level language, size is $217 \times 50 / 1000 = 10.85$ KSLOC. The COCOMO II effort equation is
+\[ PM = 2.94 \times Size^{E} \times \prod EM_i, \qquad E = 0.91 + 0.01 \sum SF_j \]
+With scale factors summing to 21.22, $E = 1.122$. The effort multipliers that differ from 1.00 (Appendix~\ref{app:estimation}) give $\prod EM_i = 1.425$, so
+\[ PM = 2.94 \times 10.85^{1.122} \times 1.425 \approx 60.8 \text{ person-months} \approx 1{,}156 \text{ PD (19 PD per month).} \]
+
+The nominal schedule is $TDEV = 3.67 \times PM^{F}$ with $F = 0.322$, giving \textbf{13.8 months}. About 75\% of nominal (10.4 months) is the usual limit of compression; an initial 14-week target was about 23\% of nominal. The model does not support it. Its constants are not calibrated to this team and dominate on small projects, but the warning is too large to ignore.
+
+The lines-per-function-point ratio is the weakest input: 30 lines gives 651 PD and 70 lines gives 1,686 PD.
+
+\subsection{Method 2: Analytical / Probabilistic Method (Bottom-Up PERT)}
+Each work package has an optimistic ($a$), most likely ($m$) and pessimistic ($b$) value, with
+\[ E = \frac{a+4m+b}{6}, \qquad \sigma = \frac{b-a}{6}, \qquad \sigma_{tot} = \sqrt{\textstyle\sum \sigma_i^2} \]
+The three-point values are a \textbf{first draft, to be replaced by independent team estimates} (Wideband Delphi). They include peer review and rework inside each package.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}clrrrrr@{}}
+\hline
+\textbf{WBS} & \textbf{Work package} & $a$ & $m$ & $b$ & $E$ & $\sigma$ \\ \hline
+1.1 & Charter, baseline, change control & 8 & 12 & 20 & 12.7 & 2.0 \\
+1.2 & Sprint management and reporting & 45 & 55 & 70 & 55.8 & 4.2 \\
+2.1 & Regulatory baseline and DPIA & 15 & 22 & 40 & 23.8 & 4.2 \\
+2.2 & Architecture, contracts, spikes & 30 & 40 & 65 & 42.5 & 5.8 \\
+2.3 & Threat model, security pipeline, SBOM & 20 & 30 & 50 & 31.7 & 5.0 \\
+3.1 & Tag selection and calibration evidence & 12 & 18 & 35 & 19.8 & 3.8 \\
+3.2 & Firmware and offline buffer & 40 & 60 & 110 & 65.0 & 11.7 \\
+3.3 & Mutual-TLS MQTT ingestion & 30 & 45 & 75 & 47.5 & 7.5 \\
+4.1 & Multi-tenant services and storage & 50 & 70 & 110 & 73.3 & 10.0 \\
+4.2 & Audit log, RBAC, e-signature & 40 & 60 & 100 & 63.3 & 10.0 \\
+4.3 & Alert rules and anomaly model & 50 & 75 & 140 & 81.7 & 15.0 \\
+4.4 & Cloud, CI/CD, monitoring & 30 & 40 & 65 & 42.5 & 5.8 \\
+5.1 & Dispatcher web portal & 50 & 70 & 110 & 73.3 & 10.0 \\
+5.2 & Driver and clinic mobile app & 45 & 65 & 110 & 69.2 & 10.8 \\
+6.1 & Unit, integration, load testing & 50 & 70 & 110 & 73.3 & 10.0 \\
+6.2 & Validation suites and traceability & 50 & 75 & 130 & 80.0 & 13.3 \\
+6.3 & Penetration-test support and fixes & 10 & 15 & 30 & 16.7 & 3.3 \\
+6.4 & Customer pilot and acceptance & 20 & 30 & 55 & 32.5 & 5.8 \\
+6.5 & Deployment, training, support readiness & 15 & 22 & 40 & 23.8 & 4.2 \\ \hline
+ & \textbf{Total} & & & & \textbf{928.5} & \textbf{36.4} \\ \hline
+\end{tabular}
+\caption{Bottom-up PERT estimate in person-days.}\label{tab:pert}
+\end{table}
+
+The expected effort is \textbf{929 PD}, with $E \pm 2\sigma = 856$ to 1,001 PD (about 95\%) and an 85th percentile of about 966 PD. The formula assumes independent packages; one team and shared architecture make them correlated, so the real spread is wider and a project-level reserve is required. External lead times (penetration-test booking 3--8 weeks, supplier contract 2--6 weeks, legal review 2--4 weeks) add calendar time but no effort.
+
+\subsection{Estimation Comparison and Reconciliation}
+The two totals cover different scope. COCOMO II covers requirements, design, coding, testing, documentation and management of the software; it does not cover tag procurement (3.1), the penetration test (6.3), the pilot (6.4) or deployment and training (6.5), which total 93 PD.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\hline
+\textbf{Estimate} & \textbf{Effort (PD)} & \textbf{Against 833 PD (initial screening)} \\ \hline
+PERT, full scope (expected) & 929 & $+11\%$ \\
+PERT, full scope (85th percentile) & 966 & $+16\%$ \\
+PERT, COCOMO-comparable scope & 836 & --- \\
+COCOMO II & 1,156 & $+39\%$ \\ \hline
+\end{tabular}
+\caption{Comparison of the two methods. The initial screening assumed $166.6$ person-weeks $= 833$ PD.}\label{tab:compare}
+\end{table}
+
+On comparable scope, COCOMO II is 38\% above PERT. Likely reasons are (i) optimism in the draft three-point values, (ii) the uncertain lines-per-function-point ratio, and (iii) constants and documentation multipliers taken from other organisations. The implied delivery rate under PERT is $217/836 \approx 0.26$ function points per PD, against 0.19 under COCOMO II.
+
+\textbf{Planning estimate:} we use PERT (929 PD), because it follows the WBS and covers the whole scope, and commit no lower than the 85th percentile (966 PD). COCOMO II is retained as an upper warning.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+\textbf{Case} & \textbf{Labour (\euro)} & \textbf{NPV (\euro)} & \textbf{Weeks at 59.5 PD/week} \\ \hline
+Initial screening, 833 PD & 194,630 & $+27{,}750$ & 14.0 \\
+PERT expected, 929 PD & 216,898 & $+5{,}482$ & 15.6 \\
+PERT 85th percentile, 966 PD & 225,729 & $-3{,}349$ & 16.2 \\
+COCOMO II, 1,156 PD & 269,935 & $-47{,}555$ & 19.4 \\ \hline
+\end{tabular}
+\caption{Effect on cost, value and duration (\euro 233.6 per PD; other cash flows unchanged).}\label{tab:impact}
+\end{table}
+
+Table~\ref{tab:impact} is a first view of effort alone: it keeps the initial revenue timing and assumes perfectly divisible work, so its weeks are lower bounds. \textbf{Finding:} the initial screening (14 weeks, \euro 225,000 build) is not supported. The schedule is therefore rebuilt in Section~4 and the business case updated in Section~1.3. Adding people late is not a remedy (Brooks' law). No AI productivity gain is assumed, since none has been measured for this team. Estimates will be revised after the Week~1 spike and each sprint.
+
+\section{Schedule and Gantt Chart}
+A date is a consequence of work, dependencies and people. The schedule is therefore computed from the PERT effort (Table~\ref{tab:pert}), not from the initial 14-week target.
+
+\textbf{Assumptions:} duration (working days) $=$ effort $/$ (people $\times 0.7$ availability), rounded up; all links are finish-to-start; start on 1 February 2027; Italian holidays, a two-week August shutdown, 24 and 31 December excluded. External waits are activities with no staff: DPIA review 15 days, tag delivery 20 days, penetration-test booking 30 days. Sprint management (1.2) is continuous and not in the network. The team has 18 people, with three frontend developers.
+
+\subsection{Precedence Network, Critical Path Method (CPM), and Float}
+Work packages are split into activities where sequence matters: component testing and validation protocols run alongside development, and both applications are built against agreed API contracts (fast tracking). The forward pass uses $ES=\max(EF_{pred})$, $EF=ES+d$; the backward pass uses $LF=\min(LS_{succ})$, $LS=LF-d$; total float is $LS-ES$ and free float is $\min(ES_{succ})-EF$.
+
+\begin{table}[H]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}clllrrrrrrr@{}}
+\hline
+\textbf{ID} & \textbf{WBS and activity} & \textbf{Staff} & \textbf{Pred.} & $d$ & ES & EF & LS & LF & TF & FF \\ \hline
+A & 1.1 Charter and baseline & 1 PM, 1 AR & --- & 10 & 0 & 10 & 0 & 10 & 0 & 0 \\
+B & 2.1 Regulatory baseline & 2 CS & A & 17 & 10 & 27 & 49 & 66 & 39 & 0 \\
+L & 2.1 Wait: DPIA legal review & external & B & 15 & 27 & 42 & 115 & 130 & 88 & 76 \\
+C & 2.2 Architecture and contracts & 1 AR, 1 BE, 1 IOT & A & 21 & 10 & 31 & 10 & 31 & 0 & 0 \\
+S & 2.3 Threat model and pipeline & 2 CS & C & 23 & 31 & 54 & 95 & 118 & 64 & 64 \\
+T & 3.1 Tag selection and order & 2 IOT & A & 15 & 10 & 25 & 31 & 46 & 21 & 0 \\
+W & 3.1 Wait: tag delivery & external & T & 20 & 25 & 45 & 46 & 66 & 21 & 9 \\
+I & 3.3 MQTT ingestion & 3 IOT & C & 23 & 31 & 54 & 43 & 66 & 12 & 0 \\
+H & 3.2 Firmware and offline buffer & 3 IOT & I, W & 31 & 54 & 85 & 66 & 97 & 12 & 12 \\
+P & 4.4 Cloud, CI/CD, monitoring & 1 AR & C & 61 & 31 & 92 & 93 & 154 & 62 & 62 \\
+D & 4.1 Services and storage & 3 BE & C & 35 & 31 & 66 & 31 & 66 & 0 & 0 \\
+G & 4.2 Audit log, RBAC, e-signature & 3 BE & B, D & 31 & 66 & 97 & 66 & 97 & 0 & 0 \\
+M & 4.3 Alert rules and model & 2 ML & C & 59 & 31 & 90 & 38 & 97 & 7 & 7 \\
+U & 5.1 Dispatcher web portal & 3 FE & C & 35 & 31 & 66 & 62 & 97 & 31 & 31 \\
+V & 5.2 Driver and clinic app & 3 FE & C & 33 & 31 & 64 & 64 & 97 & 33 & 33 \\
+E & 6.2 Validation protocols & 1 QA & B, C & 43 & 31 & 74 & 75 & 118 & 44 & 44 \\
+F & 6.1 Component testing & 2 QA & C & 33 & 31 & 64 & 64 & 97 & 33 & 33 \\
+K & 6.3 Wait: pen-test booking & external & A & 30 & 10 & 40 & 112 & 142 & 102 & 78 \\
+Q & 6.1 Integration and load testing & 2 QA & F, I, G, M, H, U, V & 21 & 97 & 118 & 97 & 118 & 0 & 0 \\
+R & 6.2 OQ execution and traceability & 2 QA & E, Q, S & 36 & 118 & 154 & 118 & 154 & 0 & 0 \\
+N & 6.3 Penetration test and fixes & 1 CS, 1 BE & Q, S, K & 12 & 118 & 130 & 142 & 154 & 24 & 24 \\
+X & 6.4 Customer pilot & 1 QA, 1 PM & Q, L & 24 & 118 & 142 & 130 & 154 & 12 & 12 \\
+Y & 6.5 Deployment and go-live & 1 PM, 1 BE, 1 QA & R, N, X, P & 12 & 154 & 166 & 154 & 166 & 0 & 0 \\
+\hline
+\end{tabular}
+\caption{Activity table with critical path calculation (working days). TF = total float, FF = free float.}\label{tab:cpm}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{PharmaTrace_Network.png}
+\caption{Activity-on-node network. Red: dependency critical path. Orange: applications, critical once staff are considered.}\label{fig:network}
+\end{figure}
+
+\textbf{Dependency critical path:} A $\rightarrow$ C $\rightarrow$ D $\rightarrow$ G $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ Y $=$ \textbf{166 days} (charter, contracts, services, audit log, integration testing, operational qualification, go-live).
+
+\textbf{Resource-critical chain:} the frontend team cannot build the portal (U) and the mobile app (V) at once, although each has more than 30 days of float on paper. The chain becomes A $\rightarrow$ C $\rightarrow$ U $\rightarrow$ V $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ Y $=$ \textbf{168 days}. The backend chain is only two days shorter, so both are watched. The penetration test (N) has 24 days of float because it is booked in Week~1.
+
+\subsection{Gantt Chart Structure and Resource Levelling}
+The Gantt chart (Figure~\ref{fig:gantt}) was generated with Mermaid from a version-controlled text file; the critical path was calculated separately, as Mermaid does not compute it.
+
+\textbf{Levelling:} activities are placed with the least-latest-start rule, so that no team exceeds its size on any day. This delays V behind U and moves the end from 166 to 168 days.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccccc@{}}
+\hline
+\textbf{Team} & PM & Compl. & Architect & QA & Backend & IoT & ML & Frontend \\ \hline
+People & 1 & 2 & 1 & 3 & 3 & 3 & 2 & 3 \\
+Booked on network & 27\% & 27\% & 55\% & 51\% & 48\% & 42\% & 35\% & 40\% \\ \hline
+\end{tabular}
+\caption{Share of the 168 days on which each team is booked (after the 0.7 availability factor).}\label{tab:util}
+\end{table}
+
+Low booking shows that dependencies, not headcount, set the date. The labour estimate assumes people are charged \textbf{only while their activities run} and work elsewhere otherwise; if all 18 are held for the whole period, cost is far higher. The single architect is a single point of failure and is carried into the risk register.
+
+% Gantt on its own landscape page, placed after the current page is full (no gap)
+\afterpage{%
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.85\textwidth,keepaspectratio]{PharmaTrace_Gantt.png}
+\caption{Proposed baseline Gantt chart, resource-levelled.}\label{fig:gantt}
+\end{figure}
+\end{landscape}
+}
+
+\subsection{Schedule Optimization: Crashing and Fast-Tracking}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{7.3cm}rrl@{}}
+\hline
+\textbf{Scenario} & \textbf{Days} & \textbf{Weeks} & \textbf{Effect} \\ \hline
+17 people, two frontend developers & 203 & 40.6 & Reference \\
+\textbf{18 people, three frontend developers (proposed)} & \textbf{168} & \textbf{33.6} & $-35$ days \\
+17 people, mobile app and AI model moved to Release 2 & 166 & 33.2 & Drops Must story US-05 \\ \hline
+\end{tabular}
+\caption{Options tested on the network.}\label{tab:options-sched}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Crashing:} the third frontend developer is assumed to cost 10 extra PD of onboarding (\euro 2,336), about \euro 67 per day saved. Lost net revenue is about \euro 384 per working day of delay, so it pays.
+    \item \textbf{Fast tracking:} already applied to the applications, testing and protocols. The price is rework if contracts change, so contracts are frozen at the end of activity C.
+    \item \textbf{Phasing:} not selected, as it saves only two days more and removes proof of handover.
+    \item \textbf{Buffer:} one visible project buffer of 11 days (PERT spread along the chain, about 85\% confidence) protects the date. Planned go-live is \textbf{8 October 2027}; the committed date is \textbf{25 October 2027}. Buffer use is compared with chain progress every sprint.
+    \item \textbf{Gates:} security checks run in the pipeline from activity S; only Critical/High findings, secrets and a missing SBOM block a release.
+\end{itemize}
+
+\textbf{Consequence for the business case:} go-live is 22 weeks later than first assumed. With the higher effort and longer build, NPV is about $-$\euro 50,600 (Section~1.3), so the full build is not authorised until the Week~6 gate conditions are met.
+
+\clearpage % keeps the Gantt chart inside Section 4
+\section{Budget and Earned Value at a Simulated Status Date}\label{sec:budget}
+This section assumes the Week~6 gate has been passed. All progress and cost figures at the status date are \textbf{simulated}.
+
+\subsection{Cost Baseline Formulation}
+Costs are built from the effort of each work package (Table~\ref{tab:pert}) at a loaded rate of \euro 233.6 per person-day, plus non-labour items.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{6.2cm}rp{6.3cm}@{}}
+\hline
+\textbf{Budget element} & \textbf{\euro} & \textbf{Basis and owner} \\ \hline
+Labour (939 PD) & 219{,}200 & PERT effort plus onboarding; PM \\
+Penetration test & 15{,}000 & External subcontract; Security \\
+Tags, calibration, SIMs & 12{,}000 & Hardware purchase; IoT lead \\
+Cloud staging and CI/CD & 7{,}700 & Monthly usage; Architect \\ \hline
+Work-package budget (BAC) & 253{,}900 & Basis for earned value \\
+Contingency reserve & 8{,}800 & 37.5 PD (85th percentile); released by the PM against a named risk \\
+\textbf{Cost baseline} & \textbf{262{,}700} & \\
+Management reserve (5\% of BAC) & 12{,}700 & Unforeseen events; released only by the sponsor \\
+\textbf{Total to be approved} & \textbf{275{,}400} & \\ \hline
+\end{tabular}
+\caption{Build budget and reserves.}\label{tab:budget}
+\end{table}
+The contingency is to be reconciled with the risk register (Section~6). At \euro 28 per device, NPV is about $+$\euro 200 if both reserves are fully spent, so the gate threshold leaves no further margin.
+
+\textbf{Run costs} are not part of this baseline: hosting \euro 12,000 per year (including about \euro 1,680 for the self-hosted prediction model), maintenance \euro 38,000, connectivity \euro 5 per device per month, and sales and support (Section~1.3). The sponsor must name an owner for this budget before go-live.
+
+\textbf{Committed costs:} money is counted as exposed when ordered, not when invoiced. The tag purchase order is issued after the gate, on 15 March; delivery around 13 April still precedes firmware work on 19 April. The penetration test is booked early with a right to cancel.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\textwidth,height=7cm,ymin=0,ymax=300,xmin=0,xmax=175,
+ xlabel={Working days from 1 February 2027},ylabel={Thousand \euro},
+ legend style={at={(0.02,0.98)},anchor=north west,font=\footnotesize},grid=major]
+\addplot[blue,thick] coordinates {(0,0)(30,26.3)(42,60.9)(64,132.9)(84,175.9)(106,198.1)(128,223.0)(140,238.5)(162,250.4)(168,253.9)};
+\addlegendentry{Planned value (PV)}
+\addplot[only marks,mark=*,green!50!black,mark size=2.5pt] coordinates {(84,168.0)};
+\addlegendentry{Earned value at status date}
+\addplot[only marks,mark=triangle*,red,mark size=3.5pt] coordinates {(84,180.6)};
+\addlegendentry{Actual cost at status date}
+\addplot[black,dashed] coordinates {(0,275.4)(175,275.4)};
+\addlegendentry{Total to be approved}
+\addplot[orange,thick,dotted] coordinates {(84,180.6)(171,272.9)};
+\addlegendentry{Forecast (EAC)}
+\end{axis}
+\end{tikzpicture}
+\caption{Time-phased cost baseline, status at 28 May 2027 and forecast.}\label{fig:scurve}
+\end{figure}
+
+\textbf{Funding:} stage~1, about \euro 26,300, covers planned spending to the gate on 12 March; the rest is released when the gate is passed. Salaries are paid monthly and revenue starts only after go-live, so the whole build is financed in advance.
+
+\subsection{Simulated Status Date Metrics (PV, EV, AC, BAC)}
+\textbf{Status date: Friday 28 May 2027} (working day 84 of 168). Earning rules are fixed in advance: packages of up to 20 working days earn nothing until accepted; longer packages earn in proportion to accepted deliverables (stories, scripts, interfaces); management and cloud services earn as planned (level of effort); purchases earn on acceptance.
+
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}p{5.2cm}rrrrrr@{}}
+\hline
+\textbf{Work package} & \textbf{Budget} & \textbf{Plan \%} & \textbf{Done \%} & \textbf{PV} & \textbf{EV} & \textbf{AC} \\ \hline
+\endhead
+1.1 Charter and baseline & 2{,}967 & 100 & 100 & 2{,}967 & 2{,}967 & 2{,}967 \\
+2.1 Regulatory baseline & 5{,}560 & 100 & 100 & 5{,}560 & 5{,}560 & 6{,}116 \\
+2.2 Architecture and contracts & 9{,}928 & 100 & 100 & 9{,}928 & 9{,}928 & 10{,}424 \\
+2.3 Threat model and pipeline & 7{,}405 & 100 & 100 & 7{,}405 & 7{,}405 & 7{,}183 \\
+3.1 Tag selection & 4{,}625 & 100 & 100 & 4{,}625 & 4{,}625 & 4{,}625 \\
+3.2 Firmware and offline buffer & 15{,}184 & 97 & 80 & 14{,}694 & 12{,}147 & 14{,}334 \\
+3.3 MQTT ingestion & 11{,}096 & 100 & 100 & 11{,}096 & 11{,}096 & 11{,}318 \\
+4.1 Services and storage & 17{,}123 & 100 & 100 & 17{,}123 & 17{,}123 & 19{,}178 \\
+4.2 Audit log, RBAC, e-signature & 14{,}787 & 58 & 52 & 8{,}586 & 7{,}689 & 8{,}151 \\
+4.3 Alert rules and model & 19{,}085 & 90 & 75 & 17{,}144 & 14{,}314 & 16{,}032 \\
+4.4 Cloud, CI/CD, monitoring & 9{,}928 & 87 & 85 & 8{,}626 & 8{,}439 & 8{,}776 \\
+5.1 Web portal & 17{,}123 & 100 & 100 & 17{,}123 & 17{,}123 & 19{,}520 \\
+5.2 Mobile app & 16{,}165 & 55 & 46 & 8{,}817 & 7{,}355 & 8{,}091 \\
+6.1 Component testing & 10{,}512 & 100 & 100 & 10{,}512 & 10{,}512 & 10{,}932 \\
+6.2 Validation protocols & 7{,}008 & 100 & 100 & 7{,}008 & 7{,}008 & 7{,}008 \\
+1.2 Sprint management$^{*}$ & 13{,}035 & 50 & 50 & 6{,}517 & 6{,}517 & 6{,}713 \\
+3.1 Tags, calibration, SIMs & 12{,}000 & 100 & 100 & 12{,}000 & 12{,}000 & 12{,}600 \\
+4.4 Cloud services$^{*}$ & 7{,}714 & 50 & 50 & 3{,}857 & 3{,}857 & 4{,}300 \\
+5 Frontend onboarding & 2{,}336 & 100 & 100 & 2{,}336 & 2{,}336 & 2{,}336 \\
+\hline
+\textbf{Total at status date} & & & & \textbf{175{,}925} & \textbf{168{,}001} & \textbf{180{,}603} \\ \hline
+\caption{Earned value by work package at the status date (\euro). $^{*}$Level of effort. Packages not yet started are omitted.}\label{tab:evm}
+\end{longtable}}
+
+\textbf{Simulated events behind the figures:} the web portal finished three working days late, so the mobile app, on the critical chain, is three days behind; firmware is delayed by offline-buffer defects; model work is waiting for historical telemetry (assumption A3); services needed more effort than estimated.
+
+\subsection{Earned Value Performance Indicators (CPI, SPI, EAC, TCPI)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.4cm}p{5cm}p{5cm}@{}}
+\hline
+\textbf{Indicator} & \textbf{Calculation} & \textbf{Meaning} \\ \hline
+Schedule variance & $SV=EV-PV=-7{,}900$ & Less work done than planned \\
+Cost variance & $CV=EV-AC=-12{,}600$ & More spent than the work is worth \\
+Schedule index & $SPI=EV/PV=0.95$ & 95\% of planned work is done \\
+Cost index & $CPI=EV/AC=0.93$ & \euro 0.93 of work per euro spent \\
+Estimate at completion & $EAC=BAC/CPI=272{,}900$ & Forecast if efficiency persists \\
+Estimate to complete & $EAC-AC=92{,}300$ & Money still needed \\
+Variance at completion & $BAC-EAC=-19{,}000$ & Forecast overrun \\
+To-complete index & $(BAC-EV)/(BAC-AC)=1.17$ & Efficiency needed to hold BAC \\ \hline
+\end{tabular}
+\caption{Performance indicators (\euro).}\label{tab:indices}
+\end{table}
+Holding the original budget would need the remaining work to be done at 1.17, far above the 0.93 achieved, so it is not realistic. Under other assumptions, EAC is \euro 266,500 if the overrun does not recur ($AC+BAC-EV$) and \euro 277,300 if both cost and schedule problems continue ($AC+(BAC-EV)/(CPI\times SPI)$). We report \euro 272,900: it exceeds the cost baseline by \euro 10,200 but stays within the total to be approved. NPV at this forecast is still slightly positive (about $+$\euro 2,600 at \euro 28).
+
+\textbf{Time view:} money variances do not show delay in weeks, so the critical chain is checked separately. It is 3 working days late, using 3 of the 11 buffer days (27\%) at the halfway point. Forecast go-live moves from 8 to 13 October; the committed date of 25 October holds. The model work (M) is now forecast for 21 June, after the AI gate of 8 June, with about 3 days of float left.
+
+\subsection{Corrective Action Plan}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.4cm}p{3.6cm}p{3.6cm}p{3.6cm}@{}}
+\hline
+\textbf{Indicator} & \textbf{Green} & \textbf{Amber} & \textbf{Red} \\ \hline
+SPI, CPI & $\ge 0.95$ & 0.90--0.95 & $<0.90$ \\
+Buffer used & Below chain progress & Up to 20 points above & More than that \\
+EAC & Within cost baseline & Within total approval & Above total approval \\ \hline
+\end{tabular}
+\caption{Thresholds agreed at kick-off; the worst indicator sets the colour.}\label{tab:rag}
+\end{table}
+\textbf{Status: AMBER} (CPI 0.93; EAC above the cost baseline).
+
+\textbf{Corrective actions within the baseline:}
+\begin{enumerate}
+    \item Protect the mobile app: freeze its interface contracts, accept no new scope and review progress twice a week. Owner: Frontend lead, from 31 May.
+    \item Pair embedded developers on the offline-buffer defects and replay the 48-hour test weekly. Owner: IoT lead, by 8 June.
+    \item Prepare integration test data and environment now, using free QA capacity, so that testing starts as soon as the app is ready. Owner: QA lead, by 18 June.
+    \item Approve supplier and cloud invoices against delivered work and review committed costs weekly. Owner: PM.
+\end{enumerate}
+\textbf{Decisions requested from the sponsor by 4 June:}
+\begin{itemize}
+    \item \textbf{Historical telemetry:} if it has not arrived, stop model work and release with threshold rules only. This avoids up to about \euro 4,800 of remaining model effort and removes the threat to testing; story US-07 (Should) is deferred. \emph{Recommended.}
+    \item \textbf{Alternative:} move the AI gate to 21 June and accept almost no float on model work.
+    \item Note that up to \euro 10,200 of management reserve may be needed; no release is requested yet.
+\end{itemize}
+If the date passes without a decision, model work continues and may delay integration testing. The status turns red if EAC exceeds \euro 275,400 or a committed date can no longer be met.
+
+\section{Risk Register and Threat Model}
+This section is dated at the status date, 28 May 2027. Probabilities and impacts are the team's judgement, not measurements.
+
+\subsection{Project Risk Register}
+\textbf{Tolerances (proposed to the sponsor):} the committed date of 25 October may not be missed without a sponsor decision; spending above the cost baseline needs the sponsor; there is no tolerance for loss of record integrity or for open Critical/High security findings at release.
+
+\textbf{Scale.} Probability: L below 20\%, M 20--50\%, H above 50\%. Impact: L under 2 days and under \euro 2,000; M up to 11 days or \euro 8,800; H beyond the buffer or the contingency, a regulatory breach, or harm to people.
+
+\textbf{Issues} (already happening, so not scored as risks):
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cp{7.8cm}p{2.6cm}p{2.4cm}@{}}
+\hline
+\textbf{ID} & \textbf{Issue and action} & \textbf{Owner} & \textbf{Due} \\ \hline
+I1 & Historical telemetry not received: decide on rules-only release & ML lead, sponsor & 4 June \\
+I2 & Offline-buffer defects delay firmware: pair developers, weekly replay test & IoT lead & 8 June \\
+I3 & Mobile app 3 days behind on the critical chain: freeze interfaces & Frontend lead & from 31 May \\ \hline
+\end{tabular}
+\caption{Issue log.}\label{tab:issues}
+\end{table}
+
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.6cm}p{3.6cm}p{0.4cm}p{0.4cm}p{4.9cm}p{1.6cm}p{2.9cm}@{}}
+\hline
+\textbf{ID} & \textbf{Risk (category)} & \textbf{P} & \textbf{I} & \textbf{Response and work package} & \textbf{Owner} & \textbf{Trigger} \\ \hline
+\endhead
+R1 & Device volumes stay below plan (external) & M & H & Mitigate: signed pilot and purchase intentions; review at each gate (6.4) & Sponsor & Fewer than 2 pilot customers signed by 30 June \\
+R2 & Validation testing finds defects that force re-execution (project) & M & H & Mitigate: dry run of scripts before OQ (6.2) & QA lead & Over 10\% of scripts fail in first OQ week \\
+R3 & Firmware still loses data after offline periods (technical) & M & H & Mitigate: weekly 48-hour replay; fallback: shorter supported offline window, approved by sponsor (3.2) & IoT lead & Replay test fails on 8 June \\
+R4 & Critical/High penetration-test finding (security) & M & M & Mitigate: threat model, pipeline scans, time for retest (2.3, 6.3) & Security & Any such finding in staging scan \\
+R5 & Critical chain slips further (project) & M & M & Mitigate: interface freeze, early test preparation (5.2, 6.1) & PM & Buffer use above chain progress \\
+R6 & Scarce GAMP~5 and embedded skills (organisational) & M & M & Transfer: call-off contract for external support (6.2) & PM & Role uncovered for 5 days \\
+R7 & Only architect unavailable (organisational) & L & H & Mitigate: decision records; backend lead as deputy (2.2) & PM & Absence over 5 days \\
+R8 & Personal data breach, e.g. driver location (security, legal) & L & H & Mitigate: DPIA, data minimisation, encryption, breach procedure (2.1) & Compliance & Unexplained access to location data \\
+R9 & CRA, NIS2 or AI Act adds obligations (external) & M & M & Mitigate: legal classification; keep SBOM and support period (2.1) & Compliance & Legal opinion or new guidance \\
+R10 & Tag supplier stops deliveries or firmware support (external) & L & H & Mitigate: second supplier, portable interface (3.1) & IoT lead & Delivery or patch over 10 days late \\
+R11 & AI-generated code accepted without real review, or with incompatible licence (AI) & M & M & Mitigate: small changes, named reviewer, licence scan (2.3) & Architect & Large unreviewed changes or licence alert \\
+R12 & Confidential data sent to external AI tools (AI) & L & M & Avoid: approved tools only; no customer data or secrets in prompts (2.1) & Security & Unapproved tool found \\
+R13 & Prediction model misses excursions (AI) & M & M & Mitigate: threshold rules remain the control; AI gate (4.3) & ML lead & Recall below 90\% \\
+R14 & Cloud cost grows with devices (financial) & M & L & Accept: monthly budget alerts (4.4) & Architect & Month 10\% over budget \\ \hline
+\caption{Risk register, ordered by priority.}\label{tab:risks}
+\end{longtable}}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+\textbf{Probability} & \textbf{Impact L} & \textbf{Impact M} & \textbf{Impact H} \\ \hline
+\textbf{H} & \cellcolor{yellow!45} & \cellcolor{red!35} & \cellcolor{red!35} \\ \hline
+\textbf{M} & \cellcolor{green!25}R14 & \cellcolor{yellow!45}R4, R5, R6, R9, R11, R13 & \cellcolor{red!35}R1, R2, R3 \\ \hline
+\textbf{L} & \cellcolor{green!25} & \cellcolor{green!25}R12 & \cellcolor{yellow!45}R7, R8, R10 \\ \hline
+\end{tabular}
+\caption{Probability--impact matrix (green: accept; amber: watch with trigger; red: act now). L/H risks are reviewed individually.}\label{tab:matrix}
+\end{table}
+
+\textbf{Opportunity:} if a pilot customer provides telemetry early, the model can be evaluated before release; \emph{exploit} by agreeing a data-sharing clause in the pilot (ML lead).
+
+\textbf{Reserve check.} The main event risks with a cost to the build are valued as probability times impact:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\hline
+\textbf{Risk} & \textbf{Probability} & \textbf{Impact (\euro)} & \textbf{Expected value (\euro)} \\ \hline
+R2 validation rework & 35\% & 7,000 & 2,450 \\
+R3 firmware rework & 35\% & 7,000 & 2,450 \\
+R6 external support & 30\% & 8,000 & 2,400 \\
+R4 penetration-test fixes and retest & 40\% & 5,500 & 2,200 \\
+R9 new obligations & 25\% & 7,000 & 1,750 \\
+R5 schedule recovery & 35\% & 4,700 & 1,645 \\
+R10 replace tag supplier & 10\% & 12,000 & 1,200 \\
+R7 architect cover & 10\% & 9,000 & 900 \\ \hline
+\textbf{Total} & & & \textbf{14,995} \\ \hline
+\end{tabular}
+\caption{Expected monetary value of build risks.}\label{tab:emv}
+\end{table}
+The contingency of \euro 8,800 covers estimate uncertainty only, about \euro 6,200 less than these event risks. \textbf{Change request to the sponsor:} raise contingency to \euro 15,000 (total approval \euro 281,600). If both reserves are spent, NPV stays non-negative only with a validated price of about \euro 28.25, so a price of \euro 29 is recommended. The current forecast (EAC \euro 272,900) leaves only \euro 2,500 below the approved \euro 275,400; if further risks occur, the status turns red.
+
+\textbf{Monitoring:} the five highest risks appear in the weekly status report; the full register is reviewed each sprint and after any major event. Closed risks keep a date and reason.
+
+\subsection{STRIDE Threat Modeling}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners,align=center,minimum width=2.4cm,minimum height=0.9cm},
+  flow/.style={-{Latex},thick}]
+\node[box] (tag) at (0,0) {E1 IoT tag\\(in vehicle)};
+\node[box] (user) at (0,-2) {E2 Web portal,\\mobile app};
+\node[box] (erp) at (0,-4) {E3 Customer\\ERP/WMS};
+\node[box] (mqtt) at (5,0) {P1 MQTT\\ingestion};
+\node[box] (api) at (5,-2) {P2 API and\\alert services};
+\node[box] (ci) at (5,-4) {P3 CI/CD\\pipeline};
+\node[box] (db) at (10,-1) {D1 Telemetry\\store};
+\node[box] (log) at (10,-3) {D2 Audit log\\and signatures};
+\draw[flow] (tag) -- node[above]{mTLS} (mqtt);
+\draw[flow] (user) -- node[above]{HTTPS} (api);
+\draw[flow] (erp) -- node[above]{REST} (api);
+\draw[flow] (mqtt) -- (db);
+\draw[flow] (mqtt) -- (api);
+\draw[flow] (api) -- (db);
+\draw[flow] (api) -- (log);
+\draw[flow] (ci) -- node[right]{deploy} (api);
+\node[draw,dashed,red,thick,inner sep=8pt,fit=(mqtt)(api)(ci)(db)(log),label={[red]above:Trust boundary: systems we operate}] {};
+\end{tikzpicture}
+\caption{Data flows and trust boundary.}\label{fig:dfd}
+\end{figure}
+
+\textbf{Assets:} temperature and custody records (integrity first), driver location (confidentiality), alerting service (availability), signing and device keys.
+
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{0.6cm}>{\raggedright\arraybackslash}p{2.3cm}p{4.1cm}p{5.1cm}p{2.3cm}@{}}
+\hline
+\textbf{ID} & \textbf{Element, type} & \textbf{Threat} & \textbf{Mitigation and verification} & \textbf{Owner, WBS} \\ \hline
+\endhead
+T1 & E1, Spoofing & A fake device sends readings & Per-device X.509 certificate, revocation; refused-connection test & IoT, 3.3 \\
+T2 & E1, Tampering & Tag moved away from cargo or altered & Tamper flag, plausibility checks; customer handling procedure & IoT, 3.2 \\
+T3 & P1, Denial of service & Flood or oversized messages stop ingestion & Rate and size limits; tag buffering; load test & IoT, 3.3 \\
+T4 & E2, Spoofing & Stolen account used to sign & Multi-factor login; re-authentication at signature & Backend, 4.2 \\
+T5 & P2, Elevation of privilege & User reads or changes another tenant's data & Tenant checks on every request; isolation tests & Backend, 4.1 \\
+T6 & D2, Tampering & Insider edits or deletes audit entries & Hash chain, append-only storage, external anchor; alteration tests & Backend, 4.2 \\
+T7 & D2, Repudiation & Signer denies a handover & Signature records user, time, meaning and record hash & Backend, 4.2 \\
+T8 & D1, Information disclosure & Location or shipment data leaks & AES-256 at rest, TLS in transit, least privilege, retention limit & Security, 2.1 \\
+T9 & E3, Tampering & Forged or malformed ERP messages & Signed webhooks, schema validation & Backend, 4.1 \\
+T10 & P3, Tampering & Malicious dependency or pipeline change & Pinned versions, SBOM, protected branches, signed artefacts & Security, 2.3 \\
+T11 & All, Information disclosure & Secrets exposed in repository & Secret store, scanning, rotation & Security, 2.3 \\ \hline
+\caption{STRIDE threats and treatment. Each mitigation is in the backlog or a work package.}\label{tab:stride}
+\end{longtable}}
+
+\textbf{Attack path to falsify a temperature record:} (a) impersonate a tag (T1); or (b) manipulate the tag physically (T2); or (c) take over a privileged account and alter stored data (T4, T6). Path (b) needs no network access and cannot be fully prevented by software.
+
+\textbf{Priority} follows exposure and consequence, not invented attack probabilities: first T5, T6 and T1 (reachable or able to falsify records); then T4, T8 and T10; then the others.
+
+\textbf{Residual risk:} physical manipulation of a tag (T2) and cellular jamming (part of T3) remain. The sponsor must accept them by name, with a review date before go-live and yearly after it.
+
+\textbf{Vulnerabilities and incidents:} findings are ranked by CVSS severity, exposure in production and evidence of exploitation. A personal data breach is reported to the customer, as data controller, without undue delay so that it can meet the 72-hour GDPR deadline. Legal must confirm whether the CRA applies to PharmaTrace; if so, reporting of actively exploited vulnerabilities and severe incidents (first warning within 24 hours) applies from go-live, and the main obligations from 11 December 2027.\footnote{European Commission: \url{https://commission.europa.eu/news-and-media/news/safer-and-more-secure-digital-products-2026-09-11_en}} The threat model is reviewed at each design change and before the penetration test.
+
+\section{Quality and Security Assurance Plan}
+Quality means doing what was agreed \emph{and} being usable by dispatchers and receivers in their daily work. Three qualities drive the effort; each has a number, a method and an owner.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3cm}p{5.6cm}p{4.2cm}p{2cm}@{}}
+\hline
+\textbf{Quality} & \textbf{Target} & \textbf{Method and time} & \textbf{Owner} \\ \hline
+Record integrity & Every simulated alteration or deletion detected (G1) & Tamper tests, each build and OQ & QA lead \\
+Alert timeliness & 95\% of alerts within 2\,s at 1,000 sensors (G2) & Early load test at 100 sensors, full test by 20 July & Architect \\
+Security & ASVS 5.0.0 Level~2; no open Critical/High finding (G4) & Pipeline, review, penetration test & Security \\ \hline
+\end{tabular}
+\caption{Priority quality objectives.}\label{tab:qobj}
+\end{table}
+\textbf{Ownership:} the team builds quality in through the Definition of Done; the Project Manager owns the plan, budget and exit criteria; the sponsor alone decides to release with known defects. Testing, validation and threat work total about 258 PD (packages 2.1, 2.3 and 6.1--6.4), 28\% of the estimate.
+
+\subsection{Verification and Validation (V\&V) Strategy}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{2.6cm}p{7.6cm}p{4.6cm}@{}}
+\hline
+\textbf{Level} & \textbf{Content} & \textbf{Who and when} \\ \hline
+Unit & Rules, signatures, hash chain; boundary and error cases & Developers, every commit \\
+Integration & Tag, broker, services, storage; ERP contract tests & Developers and QA, pipeline \\
+System and OQ & Scripts traced to requirements; recovery and restore test & QA, 21 July--22 September \\
+Non-functional & Load, 48-hour offline replay, accessibility (WCAG) checks & IoT and QA, from June \\
+Exploratory & Two or three timed sessions per release, not by the author & QA \\
+Acceptance & Dispatcher scenarios at a pilot customer & Customer, from 21 July \\ \hline
+\end{tabular}
+\caption{Test levels.}\label{tab:testlevels}
+\end{table}
+\textbf{Test data:} synthetic by default; no real driver location in test environments. \textbf{Flaky tests} are removed from the blocking suite the day they are noticed, with an owner and a date.
+
+\textbf{Reviews:} every change is reviewed by another person; hash-chain, signature and tenant-isolation code needs a second named reviewer and one scheduled formal inspection. AI-generated changes follow the same rule: if the reviewer cannot explain it, it is not reviewed.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3cm}p{6cm}p{5.8cm}@{}}
+\hline
+\textbf{Gate} & \textbf{Entry} & \textbf{Exit} \\ \hline
+Integration testing & Components deployed, quick checks pass, environment and data ready & No open Critical defect; G2 met \\
+OQ & Protocols approved, version frozen & All mandatory scripts passed and signed; matrix complete \\
+Penetration test & Feature freeze on staging & Critical/High fixed and retested \\
+Go-live & Pilot accepted, rollback rehearsed, support named & Sponsor signs release readiness review \\ \hline
+\end{tabular}
+\caption{Entry and exit criteria.}\label{tab:gates}
+\end{table}
+\textbf{Defects:} a weekly 20-minute triage (product owner, technical lead, QA lead, PM) separates defects from change requests and sets severity and priority; someone other than the fixer verifies. \textbf{Reported weekly:} open defects by severity, median time to fix, defects escaped after release, failed fix verifications and age of the oldest critical finding. These numbers are never used to rank people. About 10\% of each sprint is reserved for technical debt, including dependency upgrades.
+
+\subsection{DevSecOps Pipeline Security Overlay}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{2.8cm}p{8.6cm}p{3.4cm}@{}}
+\hline
+\textbf{Moment} & \textbf{Checks} & \textbf{Effect} \\ \hline
+Every push & Unit tests, linting, secret scan & Blocks \\
+Pull request & Integration tests, static analysis, dependency and licence scan, review & Blocks on Critical/High \\
+Every night & Slow scans, dynamic test on staging, model evaluation set & Advisory, named owner \\
+Release & SBOM present, artefact signed, provenance verified, same artefact as tested & Gate \\ \hline
+\end{tabular}
+\caption{Pipeline checks (configuration sketch in Appendix~\ref{app:cicd}).}\label{tab:pipeline}
+\end{table}
+Scanners are tuned before they block (2--5 days, inside package 2.3); every suppression records a reason. The external \textbf{penetration test} is grey-box, with test accounts for two tenants, on staging after feature freeze; denial of service and the cloud provider's own infrastructure are out of scope; the price includes a retest. A one-page \textbf{vulnerability disclosure policy} is published at go-live.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{6.5cm}p{7cm}@{}}
+\hline
+\textbf{Finding} & \textbf{Fix or mitigation deadline (proposed)} \\ \hline
+Critical, reachable in production & 48 hours; emergency change path \\
+High, reachable & 7 days \\
+Medium, or High not reachable & 30 days \\
+Low & Next release \\ \hline
+\end{tabular}
+\caption{Remediation deadlines, to be agreed with the sponsor.}\label{tab:sla}
+\end{table}
+An \textbf{emergency change} may be authorised by the Architect alone; it keeps a ticket and passing security tests, and is reviewed within two working days.
+
+\subsection{Security Standards Mapping (OWASP ASVS)}
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{4.6cm}p{6.4cm}p{3cm}@{}}
+\hline
+\textbf{ASVS 5.0.0 chapter} & \textbf{PharmaTrace verification} & \textbf{Threats} \\ \hline
+\endhead
+V2 Validation and business logic & Schema and size limits for device and ERP messages & T3, T9 \\
+V4 API and web service & Signed webhooks, rate limits & T3, T9 \\
+V6 Authentication & Multi-factor login and re-authentication at signature & T4, T7 \\
+V8 Authorization & Tenant isolation test on every endpoint & T5 \\
+V11 Cryptography & Standard libraries, keys from a secret store & T6, T11 \\
+V12 Secure communication & TLS 1.3; refused-connection test for devices & T1, T8 \\
+V13 Configuration & Secret scanning, hardened environments & T10, T11 \\
+V14 Data protection & Encryption at rest, retention and minimisation & T8 \\
+V16 Security logging and error handling & Append-only audit log; errors without internal detail & T6, T7 \\ \hline
+\caption{Mapping of ASVS chapters to verification. Threat IDs refer to Table~\ref{tab:stride}.}\label{tab:asvs}
+\end{longtable}}
+Each mitigation has an automated test or a review item, and every fixed finding gets a regression test. \textbf{Residual, not verified by software:} physical tag manipulation and cellular jamming. Scan results, test reports, threat model, SBOMs and named risk acceptances are stored with each release as audit evidence.
+
+\section{Software Supply Chain Posture}
+The team answers for everything it ships, including code, tools and services it did not write. The aim is to answer ``are we affected?'' within one hour and to release a fix through the normal pipeline.
+
+\subsection{Software Bill of Materials (SBOM)}
+An SBOM in CycloneDX format is generated in the pipeline from the resolved dependency graph of each \emph{built} artefact (services, web, mobile, firmware and container images), signed, attached to the release and kept for the whole support period. A VEX statement records whether each announced vulnerability affects PharmaTrace. The product is not yet built, so the table lists component groups, not versions.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{4.3cm}p{6cm}p{4.3cm}@{}}
+\hline
+\textbf{Component group} & \textbf{Main concern} & \textbf{Control} \\ \hline
+Tag firmware and vendor SDK & Closed code, patches depend on supplier & Vendor SBOM and fix terms \\
+MQTT broker, database & Exposed or holds records & Pinned version, advisory watch \\
+Web and mobile libraries & Many indirect dependencies & Lockfile, scan, licence check \\
+Container base images & Unpatched system packages & Pin by digest, monthly rebuild \\
+Build actions and tools & Run with secrets & Pin to commit, least privilege \\
+Anomaly model and its data & Unclear origin, silent change & Versioned data and model files \\ \hline
+\end{tabular}
+\caption{SBOM scope.}\label{tab:sbom}
+\end{table}
+
+\textbf{Dependency policy (one page, in the repository):} a new dependency needs a reviewer's approval and a check that it exists, is maintained and has an allowed licence; permissive licences are allowed, copyleft needs Legal approval; exact versions with committed lockfile; downloads only through an internal proxy; security fixes follow Table~\ref{tab:sla}, small updates weekly, larger ones monthly; unused packages are removed. Names suggested by AI tools are verified before installation.
+
+\textbf{Suppliers,} assessed in proportion to the harm they can cause:
+{\footnotesize\setlength{\LTcapwidth}{\textwidth}\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{3.6cm}p{2cm}p{4.6cm}p{4cm}@{}}
+\hline
+\textbf{Supplier} & \textbf{Tier} & \textbf{Contract terms required} & \textbf{Exit plan} \\ \hline
+\endhead
+Cloud provider (hosting, identity, backups) & Critical & Data location, processing agreement, sub-processors, notification & Infrastructure as code; backup copy outside the provider \\
+Tag and firmware vendor & Critical & Fix deadlines, SBOM, support period, calibration records & Second supplier, portable interface \\
+Penetration tester & Important & Fixed price, scope, retest, confidentiality & Alternative provider \\
+Map and notification services & Important & Data minimisation, processing agreement & Interface of our own \\
+External validation support & Important & Time and materials with a ceiling; knowledge handover & Pair with internal QA \\
+Open-source libraries & Routine & Licence and health check & Replace or fork \\ \hline
+\caption{Supplier tiers and terms.}\label{tab:suppliers}
+\end{longtable}}
+\textbf{Concentration risk:} application, data, identity and backups with one cloud provider is accepted for Release~1.0, with the backup copy and a one-page migration estimate as mitigation.
+
+\subsection{Supply Chain Security Framework Alignment (SLSA, SSDF, CRA/NIS2)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.5cm}p{11cm}@{}}
+\hline
+\textbf{Framework} & \textbf{PharmaTrace posture for Release 1.0} \\ \hline
+SLSA Build track & Target Level~2: hosted build service producing signed provenance, verified before deployment. Level~3 (hardened, isolated builds) after launch \\
+SSDF: prepare & Roles, dependency policy, developer briefing \\
+SSDF: protect & Protected branches, short-lived credentials, signed artefacts \\
+SSDF: produce & Threat model, review and pipeline checks (Section~7) \\
+SSDF: respond & Advisory watch, VEX, disclosure policy, yearly one-hour rehearsal \\ \hline
+\end{tabular}
+\caption{Framework alignment (targets, not certifications).}\label{tab:frameworks}
+\end{table}
+
+\textbf{Legal roles and obligations (to be confirmed by Legal):}
+\begin{itemize}
+    \item \textbf{GDPR:} the customer is normally controller of driver data and PharmaTrace its processor; a written processing agreement is needed with each customer and data supplier, started in Week~1.
+    \item \textbf{AI Act:} PharmaTrace is the provider of its prediction feature. As an advisory function we expect it not to be high-risk; Legal must record the classification and reasons.
+    \item \textbf{CRA and NIS2:} CRA applicability and dates are treated in Section~6.2; NIS2 duties may arrive through customer contracts.
+\end{itemize}
+
+\textbf{When a vulnerability is announced:} search all SBOMs; assess whether it is reachable; the Architect (deputy: Security) decides to patch, work around or accept; release through the pipeline; record the VEX statement and tell affected customers what they must do.
+
+\textbf{Cost and ownership:} setup is inside package 2.3 (31.7 PD); weekly triage and updates are inside the maintenance budget. Before handover the sponsor names who watches advisories, merges updates, issues SBOMs, answers customer questionnaires and decides out of hours.
+
+\section{Team AI Usage Report}
+\subsection{AI Tools and Prompt Strategy}
+\subsection{Impact on Software Estimates (Amdahl's Law Analysis)}
+\subsection{Financial Cost of AI Acceleration}
+
+\section{Project Retrospective}
+\subsection{What Went Well}
+\subsection{What Could Be Improved}
+\subsection{Key Lessons Learned for Future Projects}
+
+% =============================================================================
+\newpage
+\appendix
+\section{Complete WBS Dictionary}\label{app:wbs}
+\small
+\begin{longtable}{@{}cp{8.8cm}p{3cm}@{}}
+\hline \textbf{ID} & \textbf{Acceptance criterion} & \textbf{Depends on} \\ \hline \endhead
+1.1 & Charter signed by sponsor; baseline v1.0 tagged; change process in use & --- \\
+1.2 & Status report each sprint; supplier dates tracked & 1.1 \\
+2.1 & Requirements and data classes approved; DPIA signed & 1.1 \\
+2.2 & Week 1 spike result recorded; contracts approved before Sprint 2 & 2.1 \\
+2.3 & Threat model reviewed; pipeline blocks Critical/High findings; SBOM per build & 2.2 \\
+3.1 & Tags received with calibration certificates & 2.2 \\
+3.2 & 48-hour offline replay passes & 3.1 \\
+3.3 & Authenticated ingestion works; invalid certificates rejected & 2.2 \\
+4.1 & Tenant isolation and storage tests pass & 2.2 \\
+4.2 & Tamper and e-signature tests pass & 2.1, 4.1 \\
+4.3 & Rules pass tests; model evaluation reported at the AI gate & 3.3, 4.1 \\
+4.4 & Staging is production-like; alerts and rollback available & 2.2 \\
+5.1 & Dispatchers complete alert and export scenarios & 4.1 \\
+5.2 & Scan-and-sign scenario passes on target devices & 4.2 \\
+6.1 & Coverage $\ge 80\%$; latency target met & 3.3, 4.3 \\
+6.2 & Mandatory scripts passed and signed; matrix complete & 4.2, 5.1, 5.2 \\
+6.3 & No open Critical/High finding after retest & 5.1, 5.2 \\
+6.4 & Pilot users sign acceptance; baselines recorded & 6.1 \\
+6.5 & Rollback executed once; users trained; support rota named & 6.2, 6.3, 6.4 \\ \hline
+\end{longtable}
+
+\section{Detailed Product Backlog}\label{app:backlog}
+\begin{longtable}{@{}ccp{9cm}c@{}}
+\hline \textbf{ID} & \textbf{Pri.} & \textbf{Item and acceptance criterion} & \textbf{WBS} \\ \hline \endhead
+US-09 & M & Administrator manages users and roles; a role cannot access another tenant's data & 4.2 \\
+US-10 & M & Operator monitors service health; an ingestion stop raises an alert & 4.4 \\
+US-11 & M & Data subject data is retained and erased according to the approved schedule & 2.1 \\
+US-12 & M & Dependencies are updated each sprint; no known Critical vulnerability remains & 2.3 \\
+US-13 & S & Dispatcher sees live shipment positions and state on a map & 5.1 \\
+US-14 & W & Direct ERP connectors (not in Release 1.0) & --- \\ \hline
+\end{longtable}
+
+\section{Raw Estimation Models and Calculation Sheets}\label{app:estimation}
+\subsection{Function Point List}
+\begin{longtable}{@{}cp{4.3cm}p{4.3cm}p{4.3cm}@{}}
+\hline \textbf{Type} & \textbf{Low} & \textbf{Average} & \textbf{High} \\ \hline \endhead
+EI & Register tenant; manage user; assign role; revoke certificate; acknowledge alert; request data erasure & Enrol device; create shipment; assign device; scan handover; configure alert rule; import shipment; update model version & Ingest telemetry; backfill buffered readings; apply e-signature \\
+EO & Webhook event & Threshold alert; CSV export; dashboard indicators; integrity check result & Predictive alert; signed PDF report \\
+EQ & Device list; user list; view signature & Shipment detail; alert history; model version history & Live shipment map with audit-trail drill-down \\
+ILF & Tenants and users; signatures; model and evaluation set & Devices and certificates; shipments and custody; telemetry; alerts and rules & Audit log \\
+EIF & Map/geocoding data & Customer ERP/WMS shipment data & --- \\ \hline
+\end{longtable}
+
+\subsection{COCOMO II Ratings}
+\begin{longtable}{@{}lllp{7cm}@{}}
+\hline \textbf{Factor} & \textbf{Rating} & \textbf{Value} & \textbf{Reason} \\ \hline \endhead
+PREC & Low & 4.96 & No comparable product built by this team \\
+FLEX & Low & 4.05 & Regulatory requirements are rigid \\
+RESL & Nominal & 4.24 & Spikes planned, architecture not yet proven \\
+TEAM & Nominal & 3.29 & New team \\
+PMAT & Nominal & 4.68 & Defined process, no history \\
+RELY & High & 1.10 & Failure can spoil medicines \\
+CPLX & High & 1.17 & Real-time, embedded and cryptographic work \\
+DOCU & Very high & 1.23 & Validation evidence \\
+TOOL & High & 0.90 & Integrated CI/CD and test tooling \\
+All others & Nominal & 1.00 & No reason to differ; schedule compression is assessed separately \\ \hline
+\end{longtable}
+
+\section{CI/CD Pipeline Configurations}\label{app:cicd}
+\footnotesize
+\begin{verbatim}
+# Proposed pipeline sketch (not yet implemented)
+on: [push, pull_request, nightly, release]
+permissions: read-only by default
+jobs:
+  fast-checks:      # every push, blocking
+    run: make lint unit-test secret-scan
+  verify:           # pull request, blocks on Critical/High
+    needs: fast-checks
+    run: make integration-test static-scan dependency-scan licence-check
+  nightly:          # advisory, named owner
+    run: make slow-scan dynamic-test model-evaluation
+  release:          # protected branch, two approvals
+    needs: verify
+    run: make build sbom sign provenance
+    gate: verify signature and provenance, then deploy the tested artefact
+rules:
+  - third-party steps pinned to a commit
+  - each job receives only the secrets it needs
+  - no secrets for builds proposed from outside the team
+\end{verbatim}
+\normalsize
+\section{Team Charter}\label{app:charter}
+\begin{itemize}
+    \item \textbf{Accountability:} shared ownership of deliverables, compliance and milestones.
+    \item \textbf{Communication:} daily asynchronous stand-ups and tracked issues; blockers are raised early.
+    \item \textbf{Cadence:} two-week sprints and a weekly architecture meeting.
+    \item \textbf{Conflicts:} resolved with data and decision matrices, then by the sponsor.
+    \item \textbf{Definition of Ready:} goal known, acceptance criteria written, dependencies identified, fits one sprint.
+    \item \textbf{Definition of Done:} peer reviewed; tests and coverage pass; security scans clean; compliance logging verified; documentation updated; demonstrable on staging.
+    \item \textbf{AI usage:} allowed for drafting WBS, boilerplate code and summaries; a named member reviews, signs off and remains accountable for every output.
+\end{itemize}
+
+\newpage
+\section{Project Charter}\label{app:pcharter}
+\small
+\textbf{Project:} PharmaTrace, Automated Cold-Chain Monitoring Platform (Release 1.0). \textbf{Sponsor:} Executive Steering Committee.
+
+\textbf{Purpose and product vision:} give pharmaceutical distributors and 3PL providers continuous, audit-ready monitoring of temperature-sensitive shipments, so that they can act before goods are spoiled.
+
+\textbf{Goals and success criteria} (full wording in Table~\ref{tab:goals}):
+\begin{itemize}\setlength{\itemsep}{0pt}
+    \item Compliance: every critical event is in the audit log and every simulated alteration is detected (G1).
+    \item Performance and quality: 95\% of alerts within 2\,s at 1,000 sensors; at least 80\% test coverage (G2, G3).
+    \item Security: OWASP ASVS Level 2 passed with no open Critical or High finding (G4).
+    \item Analytics: prediction enabled only at $\ge 90\%$ recall and $<5\%$ false positives (G5).
+    \item Outcomes: at least 400 average paying devices within 12 months; 90\% of excursions at pilot customers acknowledged within 15 minutes within 6 months (G6, G7).
+\end{itemize}
+
+\textbf{Project manager and authority:} the Project Manager / Scrum Master is appointed to lead the project and may assign the team's work, spend the authorised stage budget, and approve changes that do not affect scope baselines, budget, committed date or regulatory requirements. Other changes, and gate decisions, go to the sponsor. The product backlog order is agreed with the sponsor.
+
+\textbf{Budget envelope:} authorised now: discovery to the Week~6 gate, about \euro 26,300. The rest of the cost baseline of \euro 262,700 is released only if the gate is passed; a management reserve of \euro 12,700 stays with the sponsor (Section~\ref{sec:budget}).
+
+\textbf{Initial constraints:} Part 11, Annex 11 and GDPR are release gates (C1); committed date 25 October 2027 and cost baseline \euro 262,700 (C2); version-controlled and reviewed code, baselines and decisions (C3).
+
+\textbf{Initial assumptions:} calibrated tags send data over TLS 1.3 (A1); availability of 60--80\% (A2), planned at 70\% (A5); historical telemetry by Sprint 2 (A3); price and volumes hold (A4), with \euro 28 validated at the gate (A7); start date and external waits (A6). Details and owners are in Table~\ref{tab:assumptions}.
+
+\textbf{Key stakeholders:} regulators and the sponsor (manage closely); cloud providers and insurers (keep satisfied); manufacturers, 3PL customers, hospitals and clinics, and dispatchers (keep informed); IoT hardware vendors (monitor).
+
+\vspace{0.8cm}
+\noindent\textbf{Sponsor approval:} \rule{6cm}{0.4pt}\hfill \textbf{Date:} \rule{3.5cm}{0.4pt}
+
+\end{document}
