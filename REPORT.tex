@@ -144,7 +144,7 @@ These figures use the planned schedule and estimate from Sections 3 and 4. An in
 \subsubsection{Costs}
 \textbf{Year 0 build (\euro 253,900):}
 \begin{itemize}
-    \item \textbf{Loaded labour, \euro 219,300:} blended RAL \euro 45,000 $\times 1.35 =$ \euro 60,750 per year ($\approx$\euro 233.6 per person-day); 929 PD (PERT, Section 3) plus 10 PD of onboarding for the third frontend developer $=$ 939 PD. It assumes the 18 people are charged only while working on this project. The salary benchmark is the EgoValeo dataset, December 2026 (2,983 observations; medians: Middle \euro 37,500, Senior \euro 52,500, Lead \euro 77,500).
+    \item \textbf{Loaded labour, \euro 219,200:} blended RAL \euro 45,000 $\times 1.35 =$ \euro 60,750 per year ($\approx$\euro 233.6 per person-day); 929 PD (PERT, Section 3) plus 10 PD of onboarding for the third frontend developer $=$ 939 PD. It assumes the 18 people are charged only while working on this project. The salary benchmark is the EgoValeo dataset, December 2026 (2,983 observations; medians: Middle \euro 37,500, Senior \euro 52,500, Lead \euro 77,500).
     \item \textbf{External penetration test, \euro 15,000} (quote band \euro 8,000--20,000).
     \item \textbf{Pilot tags, calibration and SIMs, \euro 12,000} (assumption).
     \item \textbf{Cloud staging and CI/CD for 36 calendar weeks, \euro 7,700.}
@@ -193,16 +193,18 @@ Discount rate lower & 1.8\% \\ \hline
 \end{table}
 At \euro 20 per device per month, NPV falls to about $-$\euro 171,000; at the 85th percentile of effort it is about $-$\euro 59,000.
 
-\textbf{Recommendation:} do \textbf{not} authorise the full build yet. Authorise only a discovery stage to the Week~6 gate (about 12 March 2027): charter, regulatory baseline, architecture spike and tag selection, about \euro 26,300 including management time and cloud services. Continue only if prospective customers support at least \euro 28 per device per month at the planned volumes, or at least 11\% more devices at \euro 25, or an equivalent saving is proved. Otherwise stop. The schedule in Section~4 applies if the gate is passed. These thresholds are carried into the Risk Register (Section~6).
+At the \euro 29 gate price, NPV reaches zero if the price falls by about 7\%, device volumes fall by about 8\%, running costs rise by about 11\%, build cost rises by about 18\% or the discount rate rises from 10\% to 16.9\%. \textbf{The project is robust to the discount rate and moderately robust to build cost, but fragile to price, device volumes and running costs.} Price and volumes are therefore tested at the gate and carried into the risk register.
 
-\textbf{Planning assumption for the rest of this report:} the Week~6 gate is passed, with a validated price of \euro 28 per device per month at the planned volumes. Under this assumption NPV is about $+$\euro 21,600. This is a \emph{simulated scenario}, not an observed result; the base case above remains NPV $<0$ until the price is validated.
+\textbf{Recommendation:} do \textbf{not} authorise the full build yet. Authorise only a discovery stage to the Week~6 gate (about 12 March 2027): charter, regulatory baseline, architecture spike and tag selection, about \euro 26,300 including management time and cloud services. Continue only if prospective customers support at least \euro 29 per device per month at the planned volumes, or at least 20\% more devices at \euro 25, or an equivalent saving is proved. Otherwise stop. The schedule in Section~4 applies if the gate is passed. These thresholds are carried into the Risk Register (Section~6).
+
+\textbf{Planning assumption for the rest of this report:} the Week~6 gate is passed, with a validated price of \euro 29 per device per month at the planned volumes. Under this assumption NPV is about $+$\euro 45,700 and IRR about 16.9\%. This is a \emph{simulated scenario}, not an observed result; the base case above remains NPV $<0$ until the price is validated.
 
 \subsection{Feasibility Dimensions}
 \begin{enumerate}
-    \item \textbf{Technical (not yet verified):} a spike of 2--4 days is planned for Week~1: \textit{can the MQTT broker sustain 5,000 messages per second over mutual TLS with no lost messages?} Pass criteria: the rate is held, every published message is received, and a connection without a client certificate is refused. If it passes, the broker choice is confirmed; if not, ingestion is redesigned before contracts are frozen. Audit-log integrity is tested separately (G1). Spike code is discarded.
+    \item \textbf{Technical (not yet verified):} a spike of 2--4 days is planned for Week~3, after the charter: \textit{can the MQTT broker sustain 5,000 messages per second over mutual TLS with no lost messages?} Pass criteria: the rate is held, every published message is received, and a connection without a client certificate is refused. If it passes, the broker choice is confirmed; if not, ingestion is redesigned before contracts are frozen. Audit-log integrity is tested separately (G1). Spike code is discarded.
     \item \textbf{Economic:} \textbf{not feasible under the current assumptions} (NPV $<0$); it becomes feasible only above the thresholds in Table~\ref{tab:sensitivity}.
     \item \textbf{Operational:} dispatchers move from manual logs to alerts and role-based dashboards. Training, onboarding, support and monitoring are budgeted; an alert must have a named person who acts on it.
-    \item \textbf{Legal and regulatory:} 21 CFR Part 11, Annex 11 and GDPR apply. Driver GPS tracking needs a legal basis and a DPIA, started in Week 1. Legal confirms in Weeks 1--3 whether the CRA, NIS2 and the AI Act apply and in which role.
+    \item \textbf{Legal and regulatory:} 21 CFR Part 11, Annex 11 and GDPR apply. Driver GPS tracking needs a legal basis and a DPIA, started in Week 3. Legal confirms in Weeks 3--6 whether the CRA, NIS2 and the AI Act apply and in which role.
     \item \textbf{Schedule:} the critical path analysis (Section~4) gives go-live on 8 October 2027, with a committed date of 25 October 2027 including buffer. The earlier 14-week target is not achievable. The date is a sponsor constraint, not a statutory one.
 \end{enumerate}
 
@@ -215,9 +217,9 @@ Thermal-excursion prediction is an \textit{advisory} feature: deterministic thre
 \begin{tabular}{@{}p{5cm}p{6.5cm}p{3cm}@{}}
 \hline
 \textbf{Risk} & \textbf{Handling} & \textbf{Stop condition?} \\ \hline
-Customers will not pay the assumed price or volume & Pilot interviews; re-run cash flow at the Week 6 gate & Yes, if NPV $<0$ \\
+Customers will not pay the assumed price or volume & Pilot interviews; re-run cash flow at the Week 6 gate & Yes, if the gate conditions are not met \\
 Validation work does not fit the schedule & Evidence per sprint; cut Could and Should items first & No \\
-Tag or firmware supplier is late or inflexible & Order in Week 1; device simulator; second supplier identified & No \\
+Tag or firmware supplier is late or inflexible & Order after the Week 6 gate; device simulator; second supplier identified & No \\
 Historical telemetry is unavailable or unusable & Simulated data; rules-only release & No (AI feature only) \\
 Scarce GAMP~5 and embedded skills & Name people at authorisation; external support & Yes, if unfilled by Week 3 \\ \hline
 \end{tabular}
@@ -269,7 +271,7 @@ Accept a security risk & C & C & I & R & A \\ \hline
 \end{tabular}
 \caption{Responsibility matrix (R does, A answers, C consulted, I informed).}\label{tab:raci}
 \end{table}
-The product owner role is filled by the commercial sponsor's delegate. \textbf{Communication:} the team meets briefly each day; the sponsor receives a one-page status weekly; pilot users see a demonstration each sprint; the steering committee meets at gates. Decisions are written down with their reason. Bad news is told first, in person, to whoever it affects most.
+The product owner role is filled by the commercial sponsor's delegate. \textbf{Communication:} the team holds a daily asynchronous stand-up; the sponsor receives a one-page status weekly; pilot users see a demonstration each sprint; the steering committee meets at gates. Decisions are written down with their reason. Bad news is told first, in person, to whoever it affects most.
 
 \subsubsection{Is It Still Worth Doing?}
 Scope, time and cost are treated as a tension model, and quality as a precondition. At the Week~6 gate and again at the AI gate, before OQ and before go-live, the sponsor reviews the remaining cost, expected revenue and pilot evidence, and may continue, reduce scope or stop.
@@ -305,7 +307,7 @@ A3 & Historical telemetry arrives by Sprint 2 & Simulated data only; AI gate at 
 A4 & Price and device volumes hold (Section 1.3) & NPV may turn negative & Sponsor \\
 A5 & On average 70\% of each person's time is available for planning durations & Durations and dates slip & PM \\
 A6 & Work starts on 1 February 2027; external waits are 15 days (DPIA), 20 (tags) and 30 (penetration test) & Dates move & PM \\
-A7 & The Week~6 gate validates \euro 28 per device per month & Full build is not authorised & Sponsor \\
+A7 & The Week~6 gate validates \euro 29 per device per month & Full build is not authorised & Sponsor \\
 C1 & Part 11, Annex 11 and GDPR are release gates & Non-compliant functions do not ship & Compliance \\
 C2 & Committed date 25 October 2027; cost baseline \euro 262,700 & Scope varies, not date & Sponsor \\
 C3 & Code, baselines and ADRs are version-controlled and reviewed & Required audit evidence & Architect \\ \hline
@@ -510,10 +512,10 @@ PERT expected, 929 PD & 216,898 & $+5{,}482$ & 15.6 \\
 PERT 85th percentile, 966 PD & 225,729 & $-3{,}349$ & 16.2 \\
 COCOMO II, 1,156 PD & 269,935 & $-47{,}555$ & 19.4 \\ \hline
 \end{tabular}
-\caption{Effect on cost, value and duration (\euro 233.6 per PD; other cash flows unchanged).}\label{tab:impact}
+\caption{Effect on cost, value and duration (\euro 233.6 per PD; other cash flows unchanged). The weeks column assumes the initial team of 17 at 70\% availability.}\label{tab:impact}
 \end{table}
 
-Table~\ref{tab:impact} is a first view of effort alone: it keeps the initial revenue timing and assumes perfectly divisible work, so its weeks are lower bounds. \textbf{Finding:} the initial screening (14 weeks, \euro 225,000 build) is not supported. The schedule is therefore rebuilt in Section~4 and the business case updated in Section~1.3. Adding people late is not a remedy (Brooks' law). No AI productivity gain is assumed, since none has been measured for this team. Estimates will be revised after the Week~1 spike and each sprint.
+Table~\ref{tab:impact} is a first view of effort alone: it keeps the initial revenue timing and assumes perfectly divisible work, so its weeks are lower bounds. \textbf{Finding:} the initial screening (14 weeks, \euro 225,000 build) is not supported. The schedule is therefore rebuilt in Section~4 and the business case updated in Section~1.3. Adding people late is not a remedy (Brooks' law). No AI productivity gain is assumed, since none has been measured for this team. Estimates will be revised after the Week~3 spike and each sprint.
 
 \section{Schedule and Gantt Chart}
 A date is a consequence of work, dependencies and people. The schedule is therefore computed from the PERT effort (Table~\ref{tab:pert}), not from the initial 14-week target.
@@ -564,7 +566,7 @@ Y & 6.5 Deployment and go-live & 1 PM, 1 BE, 1 QA & R, N, X, P & 12 & 154 & 166 
 
 \textbf{Dependency critical path:} A $\rightarrow$ C $\rightarrow$ D $\rightarrow$ G $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ Y $=$ \textbf{166 days} (charter, contracts, services, audit log, integration testing, operational qualification, go-live).
 
-\textbf{Resource-critical chain:} the frontend team cannot build the portal (U) and the mobile app (V) at once, although each has more than 30 days of float on paper. The chain becomes A $\rightarrow$ C $\rightarrow$ U $\rightarrow$ V $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ Y $=$ \textbf{168 days}. The backend chain is only two days shorter, so both are watched. The penetration test (N) has 24 days of float because it is booked in Week~1.
+\textbf{Resource-critical chain:} the frontend team cannot build the portal (U) and the mobile app (V) at once, although each has more than 30 days of float on paper. The chain becomes A $\rightarrow$ C $\rightarrow$ U $\rightarrow$ V $\rightarrow$ Q $\rightarrow$ R $\rightarrow$ Y $=$ \textbf{168 days}. The backend chain is only two days shorter, so both are watched. The penetration test (N) has 24 days of float because it is booked right after the charter (day 10).
 
 \subsection{Gantt Chart Structure and Resource Levelling}
 The Gantt chart (Figure~\ref{fig:gantt}) was generated with Mermaid from a version-controlled text file; the critical path was calculated separately, as Mermaid does not compute it.
@@ -642,11 +644,11 @@ Management reserve (5\% of BAC) & 12{,}700 & Unforeseen events; released only by
 \end{tabular}
 \caption{Build budget and reserves.}\label{tab:budget}
 \end{table}
-The contingency is to be reconciled with the risk register (Section~6). At \euro 28 per device, NPV is about $+$\euro 200 if both reserves are fully spent, so the gate threshold leaves no further margin.
+Section~6 reconciles the contingency with the risk register and asks the sponsor to raise it to \euro 23,800. At \euro 29 per device, NPV is about $+$\euro 24,200 if both reserves are fully spent.
 
 \textbf{Run costs} are not part of this baseline: hosting \euro 12,000 per year (including about \euro 1,680 for the self-hosted prediction model), maintenance \euro 38,000, connectivity \euro 5 per device per month, and sales and support (Section~1.3). The sponsor must name an owner for this budget before go-live.
 
-\textbf{Committed costs:} money is counted as exposed when ordered, not when invoiced. The tag purchase order is issued after the gate, on 15 March; delivery around 13 April still precedes firmware work on 19 April. The penetration test is booked early with a right to cancel.
+\textbf{Committed costs:} money is counted as exposed when ordered, not when invoiced. The tag purchase order is issued after the gate, on 15 March; delivery around 13 April still precedes firmware work on 19 April. The order is five working days after the early date in Table~\ref{tab:cpm} (day 25), within the 9 days of free float of the delivery wait, so no date moves. The penetration test is booked early with a right to cancel.
 
 \begin{figure}[H]
 \centering
@@ -722,7 +724,7 @@ To-complete index & $(BAC-EV)/(BAC-AC)=1.17$ & Efficiency needed to hold BAC \\ 
 \end{tabular}
 \caption{Performance indicators (\euro).}\label{tab:indices}
 \end{table}
-Holding the original budget would need the remaining work to be done at 1.17, far above the 0.93 achieved, so it is not realistic. Under other assumptions, EAC is \euro 266,500 if the overrun does not recur ($AC+BAC-EV$) and \euro 277,300 if both cost and schedule problems continue ($AC+(BAC-EV)/(CPI\times SPI)$). We report \euro 272,900: it exceeds the cost baseline by \euro 10,200 but stays within the total to be approved. NPV at this forecast is still slightly positive (about $+$\euro 2,600 at \euro 28).
+Holding the original budget would need the remaining work to be done at 1.17, far above the 0.93 achieved, so it is not realistic. Under other assumptions, EAC is \euro 266,500 if the overrun does not recur ($AC+BAC-EV$) and \euro 277,300 if both cost and schedule problems continue ($AC+(BAC-EV)/(CPI\times SPI)$). We report \euro 272,900: it exceeds the cost baseline by \euro 10,200 but stays within the total to be approved. NPV at this forecast is still slightly positive (about $+$\euro 26,700 at \euro 29).
 
 \textbf{Time view:} money variances do not show delay in weeks, so the critical chain is checked separately. It is 3 working days late, using 3 of the 11 buffer days (27\%) at the halfway point. Forecast go-live moves from 8 to 13 October; the committed date of 25 October holds. The model work (M) is now forecast for 21 June, after the AI gate of 8 June, with about 3 days of float left.
 
@@ -781,6 +783,7 @@ I3 & Mobile app 3 days behind on the critical chain: freeze interfaces & Fronten
 \hline
 \textbf{ID} & \textbf{Risk (category)} & \textbf{P} & \textbf{I} & \textbf{Response and work package} & \textbf{Owner} & \textbf{Trigger} \\ \hline
 \endhead
+R15 & Customers will not sustain \euro 29 per device (financial) & M & H & Mitigate: price interviews before the gate, written purchase intentions, review at each gate (6.4) & Sponsor & Pilot customers offer less than \euro 29 \\
 R1 & Device volumes stay below plan (external) & M & H & Mitigate: signed pilot and purchase intentions; review at each gate (6.4) & Sponsor & Fewer than 2 pilot customers signed by 30 June \\
 R2 & Validation testing finds defects that force re-execution (project) & M & H & Mitigate: dry run of scripts before OQ (6.2) & QA lead & Over 10\% of scripts fail in first OQ week \\
 R3 & Firmware still loses data after offline periods (technical) & M & H & Mitigate: weekly 48-hour replay; fallback: shorter supported offline window, approved by sponsor (3.2) & IoT lead & Replay test fails on 8 June \\
@@ -805,7 +808,7 @@ R14 & Cloud cost grows with devices (financial) & M & L & Accept: monthly budget
 \hline
 \textbf{Probability} & \textbf{Impact L} & \textbf{Impact M} & \textbf{Impact H} \\ \hline
 \textbf{H} & \cellcolor{yellow!45} & \cellcolor{red!35} & \cellcolor{red!35} \\ \hline
-\textbf{M} & \cellcolor{green!25}R14 & \cellcolor{yellow!45}R4, R5, R6, R9, R11, R13 & \cellcolor{red!35}R1, R2, R3 \\ \hline
+\textbf{M} & \cellcolor{green!25}R14 & \cellcolor{yellow!45}R4, R5, R6, R9, R11, R13 & \cellcolor{red!35}R1, R2, R3, R15 \\ \hline
 \textbf{L} & \cellcolor{green!25} & \cellcolor{green!25}R12 & \cellcolor{yellow!45}R7, R8, R10 \\ \hline
 \end{tabular}
 \caption{Probability--impact matrix (green: accept; amber: watch with trigger; red: act now). L/H risks are reviewed individually.}\label{tab:matrix}
@@ -831,7 +834,7 @@ R7 architect cover & 10\% & 9,000 & 900 \\ \hline
 \end{tabular}
 \caption{Expected monetary value of build risks.}\label{tab:emv}
 \end{table}
-The contingency of \euro 8,800 covers estimate uncertainty only, about \euro 6,200 less than these event risks. \textbf{Change request to the sponsor:} raise contingency to \euro 15,000 (total approval \euro 281,600). If both reserves are spent, NPV stays non-negative only with a validated price of about \euro 28.25, so a price of \euro 29 is recommended. The current forecast (EAC \euro 272,900) leaves only \euro 2,500 below the approved \euro 275,400; if further risks occur, the status turns red.
+The contingency of \euro 8,800 covers estimate uncertainty only; these event risks need about \euro 15,000 more. Price and volume risks (R15, R1) affect revenue, not build cost, so they are not in this reserve. \textbf{Change request to the sponsor:} raise contingency to \euro 23,800 (cost baseline \euro 277,700; total approval \euro 290,400). If the whole total is spent, NPV stays non-negative with a price of at least about \euro 28.60; at the gate price of \euro 29 it is about $+$\euro 9,200. Until the request is approved, the current limits apply: the forecast (EAC \euro 272,900) leaves only \euro 2,500 below the approved \euro 275,400, and if further risks occur the status turns red.
 
 \textbf{Monitoring:} the five highest risks appear in the weekly status report; the full register is reviewed each sprint and after any major event. Closed risks keep a date and reason.
 
@@ -1044,12 +1047,12 @@ SSDF: respond & Advisory watch, VEX, disclosure policy, yearly one-hour rehearsa
 
 \textbf{Legal roles and obligations (to be confirmed by Legal):}
 \begin{itemize}
-    \item \textbf{GDPR:} the customer is normally controller of driver data and PharmaTrace its processor; a written processing agreement is needed with each customer and data supplier, started in Week~1.
+    \item \textbf{GDPR:} the customer is normally controller of driver data and PharmaTrace its processor; a written processing agreement is needed with each customer and data supplier, started in Week~3.
     \item \textbf{AI Act:} PharmaTrace is the provider of its prediction feature. As an advisory function we expect it not to be high-risk; Legal must record the classification and reasons.
     \item \textbf{CRA and NIS2:} CRA applicability and dates are treated in Section~6.2; NIS2 duties may arrive through customer contracts.
 \end{itemize}
 
-\textbf{When a vulnerability is announced:} search all SBOMs; assess whether it is reachable; the Architect (deputy: Security) decides to patch, work around or accept; release through the pipeline; record the VEX statement and tell affected customers what they must do.
+\textbf{When a vulnerability is announced:} search all SBOMs; assess whether it is reachable; the Architect (deputy: backend lead) decides to patch, work around or accept; release through the pipeline; record the VEX statement and tell affected customers what they must do.
 
 \textbf{Cost and ownership:} setup is inside package 2.3 (31.7 PD); weekly triage and updates are inside the maintenance budget. Before handover the sponsor names who watches advisories, merges updates, issues SBOMs, answers customer questionnaires and decides out of hours.
 
@@ -1071,24 +1074,24 @@ SSDF: respond & Advisory watch, VEX, disclosure policy, yearly one-hour rehearsa
 \begin{longtable}{@{}cp{8.8cm}p{3cm}@{}}
 \hline \textbf{ID} & \textbf{Acceptance criterion} & \textbf{Depends on} \\ \hline \endhead
 1.1 & Charter signed by sponsor; baseline v1.0 tagged; change process in use & --- \\
-1.2 & Status report each sprint; supplier dates tracked & 1.1 \\
+1.2 & Weekly status report; supplier dates tracked & 1.1 \\
 2.1 & Requirements and data classes approved; DPIA signed & 1.1 \\
-2.2 & Week 1 spike result recorded; contracts approved before Sprint 2 & 2.1 \\
+2.2 & Week 3 spike result recorded; contracts approved before Sprint 2 & 1.1 \\
 2.3 & Threat model reviewed; pipeline blocks Critical/High findings; SBOM per build & 2.2 \\
-3.1 & Tags received with calibration certificates & 2.2 \\
-3.2 & 48-hour offline replay passes & 3.1 \\
+3.1 & Tags received with calibration certificates & 1.1 \\
+3.2 & 48-hour offline replay passes & 3.1, 3.3 \\
 3.3 & Authenticated ingestion works; invalid certificates rejected & 2.2 \\
 4.1 & Tenant isolation and storage tests pass & 2.2 \\
 4.2 & Tamper and e-signature tests pass & 2.1, 4.1 \\
-4.3 & Rules pass tests; model evaluation reported at the AI gate & 3.3, 4.1 \\
+4.3 & Rules pass tests; model evaluation reported at the AI gate & 2.2 \\
 4.4 & Staging is production-like; alerts and rollback available & 2.2 \\
-5.1 & Dispatchers complete alert and export scenarios & 4.1 \\
-5.2 & Scan-and-sign scenario passes on target devices & 4.2 \\
-6.1 & Coverage $\ge 80\%$; latency target met & 3.3, 4.3 \\
-6.2 & Mandatory scripts passed and signed; matrix complete & 4.2, 5.1, 5.2 \\
-6.3 & No open Critical/High finding after retest & 5.1, 5.2 \\
-6.4 & Pilot users sign acceptance; baselines recorded & 6.1 \\
-6.5 & Rollback executed once; users trained; support rota named & 6.2, 6.3, 6.4 \\ \hline
+5.1 & Dispatchers complete alert and export scenarios & 2.2 \\
+5.2 & Scan-and-sign scenario passes on target devices & 2.2 \\
+6.1 & Coverage $\ge 80\%$; latency target met & 3.2, 3.3, 4.2, 4.3, 5.1, 5.2 \\
+6.2 & Mandatory scripts passed and signed; matrix complete & 2.3, 6.1 \\
+6.3 & No open Critical/High finding after retest & 2.3, 6.1 \\
+6.4 & Pilot users sign acceptance; baselines recorded & 2.1, 6.1 \\
+6.5 & Rollback executed once; users trained; support rota named & 4.4, 6.2, 6.3, 6.4 \\ \hline
 \end{longtable}
 
 \section{Detailed Product Backlog}\label{app:backlog}
@@ -1185,7 +1188,7 @@ rules:
 
 \textbf{Initial constraints:} Part 11, Annex 11 and GDPR are release gates (C1); committed date 25 October 2027 and cost baseline \euro 262,700 (C2); version-controlled and reviewed code, baselines and decisions (C3).
 
-\textbf{Initial assumptions:} calibrated tags send data over TLS 1.3 (A1); availability of 60--80\% (A2), planned at 70\% (A5); historical telemetry by Sprint 2 (A3); price and volumes hold (A4), with \euro 28 validated at the gate (A7); start date and external waits (A6). Details and owners are in Table~\ref{tab:assumptions}.
+\textbf{Initial assumptions:} calibrated tags send data over TLS 1.3 (A1); availability of 60--80\% (A2), planned at 70\% (A5); historical telemetry by Sprint 2 (A3); price and volumes hold (A4), with \euro 29 validated at the gate (A7); start date and external waits (A6). Details and owners are in Table~\ref{tab:assumptions}.
 
 \textbf{Key stakeholders:} regulators and the sponsor (manage closely); cloud providers and insurers (keep satisfied); manufacturers, 3PL customers, hospitals and clinics, and dispatchers (keep informed); IoT hardware vendors (monitor).
 
